@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Поріг</string>
+    <string name="share_label">Добавить в Поріг</string>
+    <string name="update_title">Новая версия %1$s</string>
+    <string name="update_text">Обновление скачается с GitHub и установится за минуту.</string>
+    <string name="update_now">Обновить</string>
+    <string name="update_later">Позже</string>
+    <string name="update_permission">Разрешите Порогу устанавливать обновления, затем нажмите «Обновить» ещё раз.</string>
+    <string name="update_failed">Не удалось обновить: %1$s</string>
+    <string name="location_needed">Без доступа к геолокации навигация не работает.</string>
+</resources>

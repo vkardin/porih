@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="@color/icon_door" android:strokeWidth="5.5"
+        android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M43,66 L43,44 Q43,38 49,38 L59,38 Q65,38 65,44 L65,66" />
+    <path android:fillColor="@color/icon_step"
+        android:pathData="M36,67.5 L72,67.5 Q74,67.5 74,69.5 L74,71.5 Q74,73.5 72,73.5 L36,73.5 Q34,73.5 34,71.5 L34,69.5 Q34,67.5 36,67.5 Z" />
+</vector>

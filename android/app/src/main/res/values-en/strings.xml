@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Porih</string>
+    <string name="share_label">Add to Porih</string>
+    <string name="update_title">Version %1$s is out</string>
+    <string name="update_text">The update downloads from GitHub and installs in a minute.</string>
+    <string name="update_now">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_permission">Allow Porih to install updates, then tap Update again.</string>
+    <string name="update_failed">Update failed: %1$s</string>
+    <string name="location_needed">Navigation needs location access.</string>
+</resources>
