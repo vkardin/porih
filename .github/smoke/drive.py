@@ -1,5 +1,5 @@
 """Installs the debug build on the emulator, adds addresses the way a courier would and takes screenshots."""
-import glob, os, re, subprocess, sys, time
+import glob, os, re, shlex, subprocess, sys, time
 
 apk_dir, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
@@ -22,7 +22,8 @@ def tap_text(text, timeout=20):
         xml = adb('shell', 'cat', '/sdcard/ui.xml')
         for m in re.finditer(r'<node [^>]*>', xml):
             node = m.group(0)
-            if f'text="{text}"' in node or f'content-desc="{text}"' in node:
+            label = (re.search(r' text="([^"]*)"', node) or [None, ''])[1] + ' ' + (re.search(r'content-desc="([^"]*)"', node) or [None, ''])[1]
+            if text in label and 'bounds=' in node:
                 x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node).groups())
                 adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
                 return True
@@ -32,7 +33,7 @@ def tap_text(text, timeout=20):
 
 def share(text):
     adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity', '-a', 'android.intent.action.SEND', '-t', 'text/plain',
-        '--es', 'android.intent.extra.TEXT', f"'{text}'")
+        '--es', 'android.intent.extra.TEXT', shlex.quote(text))
 
 adb('root'); time.sleep(3)
 adb('shell', 'setprop', 'persist.sys.locale', 'uk-UA')
