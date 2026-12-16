@@ -41,7 +41,6 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.setDecorFitsSystemWindowsCompat()
         pendingShare = sharedText(intent)
 
         web = WebView(this).apply {
@@ -66,6 +65,7 @@ class MainActivity : Activity() {
             setOnApplyWindowInsetsListener { v, insets -> passInsets(insets); v.onApplyWindowInsets(insets) }
         }
         setContentView(web)
+        window.setDecorFitsSystemWindowsCompat()
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         if (web.url == null) web.loadUrl("$ORIGIN/web/index.html")
 
