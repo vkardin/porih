@@ -97,8 +97,8 @@ button { font: inherit; color: inherit; }
 .chip b { font-size: 17px; font-variant-numeric: tabular-nums; }
 .chip-code { background: color-mix(in srgb, var(--route) 16%, var(--surface)); }
 .door-big .chip-code { flex-basis: 100%; padding: 12px 16px; }
-.door-big .chip-code b { font-size: 40px; line-height: 1; letter-spacing: .04em; }
 .door-big .chip b { font-size: 20px; }
+.door-big .chip-code b { font-size: 44px; line-height: 1; letter-spacing: .04em; }
 .door-note { flex-basis: 100%; margin: 2px 0 0; font-size: 14px; color: var(--muted); }
 
 /* ---------- buttons ---------- */
