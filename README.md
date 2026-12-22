@@ -1,7 +1,12 @@
 <!-- header:start -->
 <p align="center"><img src=".github/assets/banner-en.png" alt="Поріг: A courier’s route right to the door, with the intercom code" width="100%"></p>
 
-<p align="center">Android, first version on its way · free · MIT<br>
+<p align="center">
+<a href="https://github.com/vkardin/porih/releases/latest"><img src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/button-porih-download-en.svg" height="46" alt="Download"></a>
+<a href="https://vkardin.github.io/porih/"><img src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/button-porih-site-en.svg" height="46" alt="Website"></a>
+</p>
+
+<p align="center">Android 8 and newer · free · MIT<br>
 <b>English</b> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a></p>
 <!-- header:end -->
 
@@ -11,15 +16,16 @@ It knows the power outage schedules from [Коли Є](https://github.com/vkardi
 
 ## Download
 
-The first Android version is on its way and will appear in [Releases](https://github.com/vkardin/porih/releases). After that the app updates itself.
+[Latest release](https://github.com/vkardin/porih/releases/latest): the `porih-….apk` file, Android 8 and newer. Android may warn about an app from outside the store, allow the installation. After that the app updates itself.
 
 ## What it does
 
 - **Takes addresses the way you have them.** Search, a list pasted from a chat, or Share from a delivery app. The entrance, floor, flat and code are picked out of the text for you.
-- **Builds the order.** One button finds the shortest round, and you can change the order by hand.
+- **Builds the order.** One button finds the shortest round along the streets, and you can change the order by hand.
 - **Leads to the door.** Its own street navigation with turn prompts, on foot, by bike or by car. Once you are there, the screen shows the code, the entrance and the flat.
 - **Remembers entrances.** The code and notes for a building are saved and filled in next time.
 - **Counts the time.** When you will be at every stop and when you will finish, including the minutes for handing over.
+- **Works with one hand and without a connection.** The buttons are at the bottom and any step can be undone. Streets, buildings and schedules you have opened stay on the phone.
 
 ## How it works
 
