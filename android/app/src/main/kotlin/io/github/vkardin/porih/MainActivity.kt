@@ -101,7 +101,7 @@ class MainActivity : Activity() {
             }
         }
         updater = Updater(this)
-        Updater.schedule(this)
+        try { Updater.schedule(this) } catch (_: Exception) { /* updates are still offered when the app is opened */ }
     }
 
     private fun isDark() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
