@@ -578,7 +578,7 @@ function openAdd(mode) {
   setGo();
   out.append(note(T.pasteHint));
   const fromImage = h('button', { class: 'btn btn-quiet', type: 'button', onclick: async () => {
-    if (native && native.pickImage) { receiveImage(await ask('pickImage')); return; }
+    if (native && native.pickImage) { const url = await ask('pickImage'); if (url) receiveImage(url); return; }
     const i = h('input', { type: 'file', accept: 'image/*', onchange: () => { if (i.files[0]) receiveImage(URL.createObjectURL(i.files[0])); } }); i.click();
   } }, icon('camera', 20), T.fromImage);
   panel(T.paste, [area, fromImage, out], go);
@@ -962,12 +962,12 @@ async function readImage(url, progress) {
 }
 /** A screenshot of an order: its text goes to the list page, where every line can be checked. */
 async function receiveImage(url) {
-  if (!url) return;
+  if (!url) { toast(T.imageFailed); return; }
   toast(T.readingImage(0));
   try {
     const text = await readImage(url, (p) => toast(T.readingImage(p)));
     openList(text.split('\n').map((x) => x.trim()).filter((x) => x.length > 2).join('\n'));
-  } catch { toast(T.imageFailed); }
+  } catch (e) { console.warn('picture: ' + (e && e.message || e)); toast(T.imageFailed); }
 }
 async function hear() {
   if (native && native.listen) return ask('listen', pickLang(state.settings.lang));
@@ -1218,6 +1218,7 @@ window.porih = {
   /** The trip service ticks here: a page behind another app has its own timers slowed down. */
   tick() { dead(); if (Date.now() - ticked > 30000) { ticked = Date.now(); replan(); checkAlert(); } },
   image: (url) => receiveImage(url),
+  view: () => (view ? { look: view.look, ready: view.ready, zoom: view.map.getZoom(), at: view.map.getCenter().toArray(), layers: (view.map.getStyle() || { layers: [] }).layers.length, loaded: view.map.loaded() } : null),
   /** Buttons of the notification and the widget. */
   press: (what) => { const s = nextStop(); if (what === 'done' && s) markDone(s.id); else if (what === 'go' && s && !nav.on) startNav(); else if (what === 'stop') stopNav(); },
   /** The back button: closes what is open; false when there is nothing to close. */

@@ -31,6 +31,16 @@ def tap_text(text, timeout=20):
     print('not found:', text, flush=True)
     return False
 
+def page(code):
+    pid = adb('shell', 'pidof', PKG).split()
+    if not pid: return print('page: the app is not running', flush=True)
+    adb('forward', 'tcp:9333', f'localabstract:webview_devtools_remote_{pid[0]}')
+    r = subprocess.run(['node', '.github/smoke/eval.mjs', '9333', code], capture_output=True, encoding='utf-8', errors='replace')
+    print('page:', (r.stdout + r.stderr).strip()[:900], flush=True)
+
+STATE = '''(() => { const c = document.querySelector('.maplibregl-canvas'), g = c && (c.getContext('webgl2') || c.getContext('webgl')), r = c && c.getBoundingClientRect(), v = window.porih.view && window.porih.view();
+  return { canvas: c && [c.width, c.height, r.width, r.height], lost: g && g.isContextLost(), win: [innerWidth, innerHeight], hidden: document.hidden, map: v, toast: document.querySelector('.toast').textContent }; })()'''
+
 def has_text(text):
     adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')
     return text in adb('shell', 'cat', '/sdcard/ui.xml')
@@ -100,14 +110,16 @@ tap_text('Об\'ємна'); time.sleep(12)
 shot('11-3d')
 tap_text('Вигляд карти'); time.sleep(3)
 tap_text('Докладна'); time.sleep(10)
+page(STATE)
 shot('12-detailed')
 tap_text('Ще'); time.sleep(2)
 tap_text('Зміна й гроші'); time.sleep(3)
 shot('13-shift')
 tap_text('Готово'); time.sleep(2)
 tap_text('Додати'); time.sleep(3)
-shot('13-add')
-tap_text('Назад'); time.sleep(2)
+shot('13-add'); page(STATE)
+tap_text('Назад'); time.sleep(4)
+shot('13-back'); page(STATE)
 
 tap_text('Ще'); time.sleep(2)
 tap_text('Налаштування'); time.sleep(3)
@@ -123,7 +135,7 @@ row = re.search(r'_id=(\d+)', adb('shell', 'content', 'query', '--uri', 'content
 if row:
     print(adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity', '-a', 'android.intent.action.SEND', '-t', 'image/png', '--grant-read-uri-permission',
         '--eu', 'android.intent.extra.STREAM', f'content://media/external/images/media/{row.group(1)}'), flush=True)
-    time.sleep(6); shot('15-reading'); time.sleep(45)
+    time.sleep(6); shot('15-reading'); page(STATE); time.sleep(45); page(STATE)
 shot('16-from-screenshot')
 
 # The town on the phone, then no connection at all.

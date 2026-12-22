@@ -68,6 +68,7 @@ class MainActivity : Activity() {
         pendingPress = intent?.getStringExtra("press")
         savedInstanceState?.let { asked = it.getString("asked")?.let { id -> id to it.getInt("askedCode") }; output = it.getString("output")?.let(Uri::parse); toSave = it.getString("toSave") ?: "" }
 
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) WebView.setWebContentsDebuggingEnabled(true)
         web = WebView(this).apply {
             setBackgroundColor(Color.parseColor(if (isDark()) "#0f141f" else "#eef1f6"))
             settings.javaScriptEnabled = true
@@ -270,7 +271,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun deliverImage(uri: Uri) { thread { picture(uri)?.let { js("window.porih && window.porih.image(${JSONObject.quote(it)})") } } }
+    private fun deliverImage(uri: Uri) { thread { js("window.porih && window.porih.image(${JSONObject.quote(picture(uri) ?: "")})") } }
 
     /** A picture for the page, not larger than it needs to be read. */
     private fun picture(uri: Uri): String? = try {
@@ -287,7 +288,7 @@ class MainActivity : Activity() {
         val out = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)
         "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
-    } catch (_: Exception) { null }
+    } catch (e: Exception) { android.util.Log.w("Porih", "picture: $e"); null }
 
     private fun start(intent: Intent) = runOnUiThread { try { startActivity(intent) } catch (_: Exception) { Toast.makeText(this, R.string.no_app, Toast.LENGTH_LONG).show() } }
     internal fun view(uri: String) { val u = Uri.parse(uri); if (u.scheme == "content") start(Intent(Intent.ACTION_VIEW).setDataAndType(u, "image/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
