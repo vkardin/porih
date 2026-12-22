@@ -54,7 +54,7 @@ export function createWork() {
         for (let i = 0; i < wait.length; i += 20) {
           const part = wait.slice(i, i + 20);
           // The door code and the private note never leave the phone.
-          const r = await fetch(SHARED + '/add', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ by: id, items: part.map(({ id: xid, lon: x, lat: y, kind, ref, flats, levels, facing, gone }) => ({ id: xid, lon: x, lat: y, kind, ref, flats, levels, facing, gone })) }) });
+          const r = await fetch(SHARED + '/add', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ by: id, items: part.map(({ id: xid, lon: x, lat: y, kind, ref, flats, levels, facing, pts, gone }) => ({ id: xid, lon: x, lat: y, kind, ref, flats, levels, facing, pts, gone })) }) });
           if (!r.ok) throw new Error('HTTP ' + r.status);
           for (const x of part) { x.sent = true; x.by = id; }
         }

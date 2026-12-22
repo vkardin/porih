@@ -53,6 +53,7 @@ function h(tag, attrs, ...kids) {
   return e;
 }
 const ICON = {
+  undo: '<path d="M8 6 4 10l4 4M4 10h10a5 5 0 0 1 0 10h-3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   paste: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
   back: '<path d="M15 5 8 12l7 7"/>',
@@ -147,8 +148,9 @@ const mapOk = () => view && view.ready;
 if (ml) {
   try {
     view = createMap(mapEl, ml, { engine, look: state.settings.look, lang: pickLang(state.settings.lang), on: {
-      ready: () => { view.setOwn(work.base().filter((x) => !x.gone)); drawMap(); fitStops(); },
+      ready: () => { ownChanged(); drawMap(); fitStops(); },
       stop: (id) => { if (!placing) openStop(id); },
+      path: (id) => { if (!placing) openPath(id); },
       house: (hs) => { if (!placing) showHouse(hs); },
       empty: () => { if (focus && !placing) closeHouse(); },
       long: (p) => { if (placing) return; if (native && native.vibrate) native.vibrate(20); openHere(p); },
@@ -177,7 +179,7 @@ let me = null; // { lon, lat, heading, acc }
 let plan = { items: [], m: 0, end: null };
 let planSeq = 0;
 /** Where the way ends: the known door of the stop, else the building. */
-const doorPoint = (s) => (s.door && Number.isFinite(s.door.lon) ? { lon: s.door.lon, lat: s.door.lat } : { lon: s.lon, lat: s.lat });
+const doorPoint = (s) => (s.door && Number.isFinite(s.door.lon) ? { lon: s.door.lon, lat: s.door.lat } : { lon: s.lon, lat: s.lat, street: s.number ? s.street : '' });
 const dueMs = (s) => { if (!s.due) return 0; const [a, b] = s.due.split(':').map(Number); return Date.now() + (a * 60 + b - kyivNow().minute) * 60000; };
 const lateBy = (s, eta) => (s.due && eta ? Math.round((eta - dueMs(s)) / 60000) : 0);
 async function replan() {
@@ -288,7 +290,11 @@ function renderDock() {
   const small = (name, label, fn, attrs) => h('button', { class: 'dock-btn', type: 'button', onclick: fn, ...attrs }, icon(name, 24), h('span', null, label));
   const kids = [];
   if (placing) {
-    kids.push(small('close', T.cancel, () => endPlacing()), h('button', { class: 'btn btn-primary', type: 'button', onclick: placeHere }, icon('check', 24), T.placeHere), h('span'));
+    if (placing.kind === 'path') {
+      const n = placing.pts.length;
+      kids.push(n ? small('undo', T.undo, () => { placing.pts.pop(); drawPath(); }) : small('close', T.cancel, () => endPlacing()), h('button', { class: 'btn btn-primary', type: 'button', onclick: pathPoint }, icon('plus', 24), T.pathPoint),
+        n > 1 ? small('check', T.ready, savePath) : h('span'));
+    } else kids.push(small('close', T.cancel, () => endPlacing()), h('button', { class: 'btn btn-primary', type: 'button', onclick: placeHere }, icon('check', 24), T.placeHere), h('span'));
   } else if (focus) {
     kids.push(small('close', T.close, closeHouse), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => addFocus(false) }, icon('plus', 24), T.toRoute), small('straight', T.goNow, () => addFocus(true)));
   } else if (!state.stops.length) {
@@ -306,7 +312,7 @@ function renderDock() {
       small('more', T.more, (e) => openMenu(e.currentTarget), { 'aria-haspopup': 'menu' }));
   }
   // Same buttons as before: leave them, so a tap in progress is not lost to the half-minute refresh.
-  const sig = kids.map((k) => k.textContent + (k.href || '')).join('|') + (s ? s.id : '') + (focus ? doorKey(focus.hs) + focus.flat : '') + !!placing;
+  const sig = kids.map((k) => k.textContent + (k.href || '')).join('|') + (s ? s.id : '') + (focus ? doorKey(focus.hs) + focus.flat : '') + !!placing + (placing && placing.pts ? placing.pts.length : '');
   if (dock.dataset.sig === sig) return;
   dock.dataset.sig = sig;
   dock.replaceChildren(...kids);
@@ -314,7 +320,7 @@ function renderDock() {
 
 function render() {
   renderDock();
-  if (placing) { sheetBody.replaceChildren(h('div', { class: 'empty' }, h('h2', null, T.placeTitle), h('p', null, T.placeText))); return; }
+  if (placing) { sheetBody.replaceChildren(h('div', { class: 'empty' }, h('h2', null, placing.kind === 'path' ? T.addPath : T.placeTitle), h('p', null, placing.kind === 'path' ? T.pathText(placing.pts.length) : T.placeText))); return; }
   if (focus) { if (!sheetBody.contains(document.activeElement) || document.activeElement.tagName !== 'INPUT') sheetBody.replaceChildren(houseCard()); return; }
   const all = state.stops, active = all.filter((s) => !s.done), done = all.length - active.length;
   const out = [];
@@ -425,6 +431,7 @@ function openMenu(anchor) {
     item(T.shift, () => openShift()),
     item(T.paste, () => openAdd('paste')),
     nav.on ? item(T.add, () => openAdd()) : null,
+    mapOk() ? item(T.addPath, startPath) : null,
     active.length > 2 ? item(T.optimize, optimize) : null,
     nav.on ? item(T.stopNav, stopNav) : null);
   // Opens upwards from the button, next to the thumb.
@@ -687,7 +694,12 @@ const ask = (what, ...args) => new Promise((ok) => {
 
 let focus = null, placing = null; // { hs, info, flat, find } ; { hs, item }
 const doorsAdded = () => work.base().filter((x) => x.kind === 'door' && !x.gone);
-function ownChanged() { if (view) view.setOwn(work.base().filter((x) => !x.gone)); }
+function ownChanged() {
+  const list = work.base().filter((x) => !x.gone), paths = list.filter((x) => x.kind === 'path');
+  engine.setPaths(paths);
+  if (view) view.setOwn(list);
+}
+ownChanged(); // the drawn paths count from the first route on
 async function showHouse(hs) {
   focus = { hs, info: null, flat: '', find: null };
   setTall(false);
@@ -764,6 +776,35 @@ function startPlacing(kind, item) {
   if (mapOk()) map.easeTo({ center: item ? [item.lon, item.lat] : [placing.hs.lon, placing.hs.lat], zoom: 19, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 300 });
   render();
 }
+/** A path that is not on the map: the cross is moved along it, every bend is a point. */
+function startPath() {
+  placing = { kind: 'path', pts: [] };
+  document.body.classList.add('is-placing');
+  if (mapOk()) { const c = me && !focus ? [me.lon, me.lat] : map.getCenter(); map.easeTo({ center: c, zoom: Math.max(18, map.getZoom()), pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 300 }); }
+  render();
+}
+function pathPoint() {
+  const c = map.getCenter(), l = placing.pts[placing.pts.length - 1];
+  if (!l || meters({ lon: l[0], lat: l[1] }, { lon: c.lng, lat: c.lat }) > 1.5) placing.pts.push([Number(c.lng.toFixed(6)), Number(c.lat.toFixed(6))]);
+  drawPath();
+}
+function drawPath() { view.pick(placing && placing.pts.length > 1 ? placing.pts : null); render(); }
+function savePath() {
+  const { pts } = placing;
+  view.pick(null);
+  endPlacing();
+  const x = work.add({ kind: 'path', lon: pts[0][0], lat: pts[0][1], pts });
+  ownChanged(); sendBase(); resetLeg(); replan();
+  toast(T.pathSaved, T.undoShort, () => dropPath(x.id));
+}
+function dropPath(id) { work.remove(id); ownChanged(); sendBase(); resetLeg(); replan(); }
+function openPath(id) {
+  const x = work.base().find((y) => y.id === id);
+  if (!x) return;
+  panel(T.path, [h('p', { class: 'hint' }, x.others ? T.byOthers : T.pathOwn), h('button', { class: 'btn btn-danger', type: 'button', onclick: () => { dropPath(id); goBack(); toast(T.pathGone); } }, T.remove)],
+    h('button', { class: 'btn btn-primary', type: 'button', onclick: goBack }, T.ready));
+  layer.querySelector('.panel-body').classList.add('from-bottom');
+}
 function endPlacing() { placing = null; document.body.classList.remove('is-placing'); render(); if (focus) showHouse(focus.hs); }
 async function placeHere() {
   const { hs, kind, item } = placing, c = map.getCenter();
@@ -822,6 +863,7 @@ function openLooks() {
   panel(T.looks, [
     h('section', { class: 'set' }, h('h3', null, T.offlineTitle), progress, go),
     h('section', { class: 'set' }, h('h3', null, T.legend), h('div', { class: 'legend' }, ['on', 'soonOff', 'off', 'soonOn', 'maybe', 'unknown'].map((k) => h('span', null, h('i', { style: `background:${C[k]}` }), T.states[k])))),
+    h('section', { class: 'set' }, h('h3', null, T.addPath), h('p', { class: 'hint' }, T.pathWhy), h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => { goBack(); setTimeout(startPath, 150); } }, icon('plus', 20), T.addPath)),
     h('section', { class: 'set' }, h('h3', null, T.looks), list)], h('button', { class: 'btn btn-primary', type: 'button', onclick: goBack }, T.ready));
   layer.querySelector('.panel-body').classList.add('from-bottom');
 }

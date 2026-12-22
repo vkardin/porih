@@ -816,7 +816,7 @@ export function createEngine({ base = DATA_BASE, fetchImpl = (u, i) => fetch(u, 
   }
 
   return { loadSchedules, loadIndex, loadStreets, search, geocode, housesNear, outline, building, refresh, houseState, nextChange, route, order,
-    streets, houseStateOf: (region, groups, home, when) => houseState({ region, groups, home }, when), loadTile, houseAt, load,
+    streets, setPaths: (list) => { streets.setOwn(list); legs.clear(); }, houseStateOf: (region, groups, home, when) => houseState({ region, groups, home }, when), loadTile, houseAt, load,
     get schedules() { return schedules; }, get houses() { return hIndex; } };
 }
 

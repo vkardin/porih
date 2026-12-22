@@ -21,7 +21,7 @@ It knows the power outage schedules from [Коли Є](https://github.com/vkardi
 ## What it does
 
 - **Shows the buildings.** Numbers, entrances with flats, shops, pharmacies and traffic lights. The map is light, dark, detailed or 3D. Tap a building for its address, power schedule, entrances and code.
-- **Finds the entrance by the flat.** From OpenStreetMap; where it knows nothing, Поріг works it out and says “about”. A missing entrance or barrier can be put on the map.
+- **Finds the entrance by the flat.** From OpenStreetMap; where it knows nothing, Поріг works it out and says “about”. A missing entrance, barrier or path can be added on the map.
 - **Takes addresses as they come.** Search, a list from a chat, a screenshot of an order, voice or a share. Entrance, floor, flat, code, phone, sum and “by 14:30” are picked out of the text.
 - **Arranges the stops sensibly.** Streets, deadlines, urgent orders, pick-ups and the hours without power all count.
 - **Speaks, also in the background.** By bike, on foot or by car. The next turn stays in a notification while another app is open.
@@ -34,7 +34,7 @@ It knows the power outage schedules from [Коли Є](https://github.com/vkardi
 
 The interface, address search, routes and navigation are written in JavaScript and live in `web/`. The Android app (`android/`) shows them and adds what a page cannot do: navigation in the background, voice, the widget, photos and updates. Buildings and schedules come from the open data of Коли Є. Streets, entrances and places are gathered from OpenStreetMap once a month (`data/`).
 
-The route, codes, notes, phones and money stay on the phone. Only the entrances you add can become shared: place, number and flats (`tools/base/`). You can turn that off in the settings.
+The route, codes, notes, phones and money stay on the phone. Only the entrances (place, number, flats), barriers and paths you add can become shared (`tools/base/`). You can turn that off in the settings.
 
 ```
 npm test                          # checks of the core

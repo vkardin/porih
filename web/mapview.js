@@ -10,8 +10,8 @@ const point = (p) => ({ type: 'Point', coordinates: [p.lon, p.lat] });
 
 export const LOOKS = ['auto', 'light', 'dark', 'full', '3d'];
 const PALETTE = {
-  dark: { route: '#5b9bff', casing: '#0d2a5c', on: '#e0a92e', soonOff: '#ff8a3d', off: '#5a6580', soonOn: '#8f9f5c', maybe: '#b8713a', unknown: '#232b3b', edge: '#3a455c', num: '#f4f0e4', halo: '#141a26', done: '#3fbf8a', ink: '#0f141f' },
-  light: { route: '#2f6fe8', casing: '#ffffff', on: '#ffd873', soonOff: '#ffb07a', off: '#a3acbd', soonOn: '#d3dc9a', maybe: '#f3c39c', unknown: '#e6e8ec', edge: '#cfd4de', num: '#2a3142', halo: '#ffffff', done: '#2a9d6e', ink: '#ffffff' },
+  dark: { route: '#5b9bff', casing: '#0d2a5c', on: '#e0a92e', soonOff: '#ff8a3d', off: '#5a6580', soonOn: '#8f9f5c', maybe: '#b8713a', unknown: '#232b3b', edge: '#3a455c', num: '#f4f0e4', yard: '#3a455c', path: '#7fa98f', halo: '#141a26', done: '#3fbf8a', ink: '#0f141f' },
+  light: { route: '#2f6fe8', casing: '#ffffff', on: '#ffd873', soonOff: '#ffb07a', off: '#a3acbd', soonOn: '#d3dc9a', maybe: '#f3c39c', unknown: '#e6e8ec', edge: '#cfd4de', num: '#2a3142', yard: '#d3d8e2', path: '#4f9a74', halo: '#ffffff', done: '#2a9d6e', ink: '#ffffff' },
 };
 export const PLACES = { shop: '🛒', mall: '🏬', cafe: '☕', pharmacy: '✚', bank: '₴', fuel: '⛽', post: '✉', wc: 'WC', water: '💧', bike: '🔧', charge: '⚡', hospital: 'H', school: '🎓', police: '👮', signals: '🚦', shelter: '🛡' };
 
@@ -83,7 +83,7 @@ export function createMap(el, ml, { engine, look = 'auto', lang = 'uk', center =
     g.beginPath(); g.moveTo(0, -17); g.lineTo(13, 6); g.lineTo(4, 3); g.lineTo(4, 16); g.lineTo(-4, 16); g.lineTo(-4, 3); g.lineTo(-13, 6); g.closePath(); g.stroke(); g.fill();
     return g.getImageData(0, 0, 44, 44);
   }
-  const data = { route: EMPTY, nav: EMPTY, stops: EMPTY, me: EMPTY, houses: EMPTY, doors: EMPTY, places: EMPTY, picked: EMPTY };
+  const data = { ways: EMPTY, route: EMPTY, nav: EMPTY, stops: EMPTY, me: EMPTY, houses: EMPTY, doors: EMPTY, places: EMPTY, picked: EMPTY };
   const put = (id, d) => { data[id] = d; if (ready) map.getSource(id).setData(d); };
   function setup() {
     const C = P(), three = look === '3d';
@@ -92,6 +92,13 @@ export function createMap(el, ml, { engine, look = 'auto', lang = 'uk', center =
     map.addImage('door-own', arrow('#d6457a'), { pixelRatio: 2 });
     const label = (map.getStyle().layers.find((l) => l.type === 'symbol') || {}).id;
     const line = (id, source, color, width, opacity, before) => map.addLayer({ id, type: 'line', source, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': color, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, width[0], 17, width[1]], 'line-opacity': opacity } }, before);
+    // Yards and paths, the same ones the routes go along: the light basemaps leave most of them out.
+    const kind = (ks) => ['in', ['get', 'k'], ['literal', ks]], wide = (a, b) => ['interpolate', ['linear'], ['zoom'], 14, a, 18, b];
+    const waysOf = (id, ks, color, w, dash) => map.addLayer({ id, type: 'line', source: 'ways', minzoom: 14, filter: kind(ks), layout: { 'line-join': 'round', 'line-cap': dash ? 'butt' : 'round' }, paint: { 'line-color': color, 'line-width': w, ...(dash ? { 'line-dasharray': dash } : {}) } }, label);
+    waysOf('ways-yard', [4], C.yard, wide(1, 7));
+    waysOf('ways-path', [5, 6, 8], C.path, wide(1, 3.5), [2.5, 1.2]);
+    waysOf('ways-steps', [7], C.path, wide(2, 7), [0.4, 0.4]);
+    waysOf('ways-own', [10], '#d6457a', wide(2, 5));
     if (three) map.addLayer({ id: 'houses', type: 'fill-extrusion', source: 'houses', minzoom: 14, paint: { 'fill-extrusion-color': C.unknown, 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.88 } }, label);
     else {
       map.addLayer({ id: 'houses', type: 'fill', source: 'houses', minzoom: 14, paint: { 'fill-color': C.unknown, 'fill-outline-color': C.edge } }, label);
@@ -146,9 +153,9 @@ export function createMap(el, ml, { engine, look = 'auto', lang = 'uk', center =
       const s = engine.houses.tileSize, keys = [];
       for (let x = Math.floor(a.x / s); x <= Math.floor(z.x / s); x++) for (let y = Math.floor(a.y / s); y <= Math.floor(z.y / s); y++) if (engine.houses.tiles[x + '_' + y]) keys.push(x + '_' + y);
       const ts = (await Promise.all(keys.map((k) => engine.loadTile(k).catch(() => null)))).filter(Boolean);
-      const things = await engine.streets.things(a.x, a.y, z.x, z.y).catch(() => ({ key: '', entrances: [], blocks: [], barriers: [], places: [] }));
+      const things = await engine.streets.things(a.x, a.y, z.x, z.y).catch(() => ({ key: '', entrances: [], blocks: [], barriers: [], places: [], ways: [] }));
       if (my !== seq || !ready) return;
-      const sig = ts.map((t) => t.key).join() + '#' + things.key + '#' + own.length + look;
+      const sig = ts.map((t) => t.key).join() + '#' + things.key + '#' + ownSeq + look;
       if (sig === drawn) return;
       drawn = sig;
       const q = engine.houses.q, feats = [], high = new Map();
@@ -165,12 +172,13 @@ export function createMap(el, ml, { engine, look = 'auto', lang = 'uk', center =
         }
       }
       put('houses', { type: 'FeatureCollection', features: feats });
-      put('doors', { type: 'FeatureCollection', features: [...things.entrances.filter((d) => d.kind < 3), ...own].map((d) => feat(point(d), { im: d.own ? 'door-own' : 'door', r: d.facing >= 0 ? (d.facing + 180) % 360 : 0, ref: d.ref || '', flats: d.flats || '' })) });
+      put('ways', { type: 'FeatureCollection', features: [...things.ways.map((w) => feat({ type: 'LineString', coordinates: w.c }, { k: w.cls })), ...own.filter((x) => x.pts).map((x) => feat({ type: 'LineString', coordinates: x.pts }, { k: 10, id: x.id }))] });
+      put('doors', { type: 'FeatureCollection', features: [...things.entrances.filter((d) => d.kind < 3), ...own.filter((x) => !x.pts)].map((d) => feat(point(d), { im: d.own ? 'door-own' : 'door', r: d.facing >= 0 ? (d.facing + 180) % 360 : 0, ref: d.ref || '', flats: d.flats || '' })) });
       put('places', { type: 'FeatureCollection', features: [...things.places.map((x) => feat(point(x), { i: PLACES[x.kind] || '•', t: x.name })), ...things.barriers.filter((x) => x.kind < 3).map((x) => feat(point(x), { i: x.kind === 2 ? '🚧' : '🚪', t: '' }))] });
       colour();
     } catch { /* offline and not saved: the basemap alone */ }
   }
-  let own = [];
+  let own = [], ownSeq = 0;
   map.on('moveend', refresh);
 
   // ---- taps ----
@@ -179,6 +187,8 @@ export function createMap(el, ml, { engine, look = 'auto', lang = 'uk', center =
     const near = (r, layers) => map.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers })[0];
     const stop = near(12, ['stops']);
     if (stop) { on.stop && on.stop(stop.properties.id); return; }
+    const path = near(10, ['ways-own']);
+    if (path && on.path) { on.path(path.properties.id); return; }
     const hit = map.queryRenderedFeatures(e.point, { layers: ['houses'] })[0] || near(8, ['houses']);
     if (hit) { const [key, i] = hit.properties.k.split(':'); engine.loadTile(key).then((t) => on.house && on.house(engine.houseAt(t, Number(i)))); } else if (on.empty) on.empty(e.lngLat, map.getZoom());
   });
@@ -227,7 +237,7 @@ export function createMap(el, ml, { engine, look = 'auto', lang = 'uk', center =
     get ready() { return ready; }, get look() { return look; },
     setLook(l) { look = l; if (l !== '3d') map.jumpTo({ pitch: 0 }); setStyle(); if (l === '3d') map.jumpTo({ pitch: 55, zoom: Math.max(map.getZoom(), 15.5) }); },
     setTime(d) { when = d; colour(); },
-    setOwn(list) { own = list; drawn = ''; refresh(); },
+    setOwn(list) { own = list; ownSeq++; drawn = ''; refresh(); },
     pick(outline) { put('picked', outline ? feat({ type: 'LineString', coordinates: outline }, {}) : EMPTY); },
     empty: EMPTY, feat, point,
     states: () => { const s = new Set(); for (const k of groups.keys()) s.add(stateOf(k, when || new Date())); return s; }, colours: P,

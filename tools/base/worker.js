@@ -1,6 +1,6 @@
 // Поріг: the shared base of doors. A Cloudflare Worker with one KV store (binding BASE).
 //
-// POST /add   {"by": "device id", "items": [{"id", "lon", "lat", "kind": "door"|"gate", "ref", "flats", "facing", "gone"}]}
+// POST /add   {"by": "device id", "items": [{"id", "lon", "lat", "kind": "door"|"gate"|"path", "pts", "ref", "flats", "facing", "gone"}]}
 // GET  /near?lon=33.39&lat=47.91   doors around the point: {"items": [...]}
 //
 // One KV record is a cell of 0.05 degrees (about 4 by 5 km). Door codes and notes are never sent by the app
@@ -18,6 +18,11 @@ export function cleanItem(x, by) {
   const lon = Number(x && x.lon), lat = Number(x && x.lat), id = String((x && x.id) || '');
   if (!inUkraine(lon, lat) || !/^[a-z0-9-]{6,40}$/.test(id) || !id.startsWith(by + '-')) return null; // one can change only one's own
   if (x.gone) return { id, lon, lat, gone: true };
+  if (x.kind === 'path') { // a way that is not on the map, as its bends
+    const pts = (Array.isArray(x.pts) ? x.pts : []).slice(0, 60).map((p) => [Number(Number(p && p[0]).toFixed(6)), Number(Number(p && p[1]).toFixed(6))]);
+    if (pts.length < 2 || pts.some((p) => !(Math.abs(p[0] - lon) < 0.03 && Math.abs(p[1] - lat) < 0.03))) return null;
+    return { id, lon: Number(lon.toFixed(6)), lat: Number(lat.toFixed(6)), kind: 'path', pts, at: Date.now(), by };
+  }
   const kind = x.kind === 'gate' ? 'gate' : 'door';
   const ref = kind === 'gate' ? '🚧' : String(x.ref || '').replace(/[^\p{L}\d/-]/gu, '').slice(0, 6);
   const flats = String(x.flats || '').replace(/[^\d,;–-]/g, '').slice(0, 40);

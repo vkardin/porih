@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../../tools/base/worker.js';
-import { doorOfFlat, ranges, weight } from '../streets.js';
+import { createStreets, doorOfFlat, ranges, weight } from '../streets.js';
 import { planOrder, turnsOf, parseLine } from '../engine.js';
 
 const kv = () => { const m = new Map(); return { get: async (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), put: async (k, v) => { m.set(k, v); } }; };
@@ -65,4 +65,40 @@ test('the money and the hour are read from the text', () => {
   const p = parseLine('вул. Миру 50 кв 5 до 14:30 сума 450 грн готівка');
   assert.deepEqual([p.number, p.extras.due, p.extras.sum, p.extras.pay], ['50', '14:30', '450', 'cash']);
   assert.equal(parseLine('Соборна 3 оплачено').extras.pay, 'paid');
+});
+
+test('the base takes a drawn path and drops a broken one', async () => {
+  const env = { BASE: kv() }, by = 'abcdefgh12', path = { id: by + '-p', lon: 33.39, lat: 47.91, kind: 'path', pts: [[33.39, 47.91], [33.391, 47.911]] };
+  assert.equal((await call(env, '/add', { by, items: [path, { ...path, id: by + '-q', pts: [[33.39, 47.91], [35, 47]] }] }))[1].taken, 1);
+  assert.deepEqual((await call(env, '/near?lon=33.39&lat=47.91'))[1].items[0].pts, path.pts);
+});
+
+// A made-up town: a grid of streets 200 m apart in one tile. Steps of the grid are 1357 / 2048 m.
+const town = (extra = []) => {
+  const S = 302, roads = [];
+  for (let i = 0; i < 20; i++) { const row = [3, 0, i + 1, 500, 500 + i * S], col = [3, 0, 0, 500 + i * S, 500]; for (let k = 1; k < 20; k++) { row.push(S, 0); col.push(0, S); } roads.push(row, col); }
+  const tile = { tile: [155, 93], names: ['', ...Array.from({ length: 20 }, (_, i) => 'Street ' + i)], roads: [...roads, ...extra], entrances: [], blocks: [], barriers: [], places: [] };
+  const index = { tileSize: 4, q: 2048, tiles: { '155_93': [1, 0] } };
+  return createStreets(async (u) => (u.endsWith('index.json') ? index : tile));
+};
+const at = async (gx, gy) => { const { toLonLat } = await import('../engine.js'); const [lon, lat] = toLonLat(620 + gx / 2048, 372 + gy / 2048); return { lon, lat }; };
+
+test('a way with fewer bends wins over an equal one with many', async () => {
+  const r = await town().route(await at(500 + 5, 500), await at(500 + 302 * 6, 500 + 302 * 6 - 5), 'bike');
+  assert.equal(r.turns.length, 1);
+});
+
+test('a drawn path joins the streets, is used at once and goes away when removed', async () => {
+  const s = town(), a = await at(500 + 302 * 2, 500 + 302 * 2 + 20), b = await at(500 + 302 * 6, 500 + 302 * 6 - 20), before = await s.route(a, b, 'bike');
+  const p = await at(500 + 302 * 2 + 3, 500 + 302 * 2 + 3), q = await at(500 + 302 * 6 - 3, 500 + 302 * 6 - 3);
+  s.setOwn([{ id: 'x', pts: [[p.lon, p.lat], [q.lon, q.lat]] }]);
+  const after = await s.route(a, b, 'bike');
+  assert.ok(after.m < before.m * 0.8, `${after.m} of ${before.m}`);
+  s.setOwn([]);
+  assert.ok(Math.abs((await s.route(a, b, 'bike')).m - before.m) < 2);
+});
+
+test('a house is reached from its own street', async () => {
+  const s = town(), house = { ...(await at(500 + 302 * 8 + 150, 500 + 302 * 8 + 140)), street: 'Street 9' }, r = await s.route(await at(500, 500 + 302 * 8 + 151), house, 'walk');
+  assert.ok(Math.abs(r.coords.at(-2)[1] - (await at(0, 500 + 302 * 9)).lat) < 1e-5);
 });
