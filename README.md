@@ -1,47 +1,48 @@
 <!-- header:start -->
-<p align="center"><img src=".github/assets/banner-uk.png" alt="Поріг: Маршрут кур’єра до самих дверей, з кодом домофона" width="100%"></p>
+<p align="center"><img src=".github/assets/banner-en.png" alt="Поріг: A courier’s route right to the door, with the intercom code" width="100%"></p>
 
-<p align="center">Android, перша версія на підході · безкоштовно · MIT</p>
+<p align="center">Android, first version on its way · free · MIT<br>
+<b>English</b> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a></p>
 <!-- header:end -->
 
-**Поріг** збирає маршрут кур'єра на один екран: адреси на карті, найкоротший порядок об'їзду, навігація до дверей і код домофона великими цифрами, коли ви вже під під'їздом.
+**Поріг** (Porih, Ukrainian for *"doorstep"*) puts a courier's route on one screen: the addresses on a map, the shortest order of stops, navigation to the door and the intercom code in large digits once you are at the entrance.
 
-Поріг знає графіки відключень світла з [«Коли Є»](https://github.com/vkardin/koly), тож до кожної адреси показує, чи буде там світло, коли ви приїдете. Якщо не буде, ви знатимете заздалегідь, що ліфт і домофон можуть не працювати.
+It knows the power outage schedules from [Коли Є](https://github.com/vkardin/koly), so every address shows whether the power will be on when you arrive. If it will not, you know in advance that the lift and the intercom may not work.
 
-## Завантажити
+## Download
 
-Перша версія для Android на підході, вона з'явиться в [релізах](https://github.com/vkardin/porih/releases). Далі застосунок оновлюється сам.
+The first Android version is on its way and will appear in [Releases](https://github.com/vkardin/porih/releases). After that the app updates itself.
 
-## Що вміє
+## What it does
 
-- **Додає адреси як зручно.** Пошук, вставлений список з чату чи «Поділитися» з застосунку доставки. Під'їзд, поверх, квартиру й код Поріг витягує з тексту сам.
-- **Будує порядок.** Одна кнопка складає найкоротший об'їзд, а порядок можна змінити вручну.
-- **Веде до дверей.** Своя навігація вулицями з підказками поворотів, для пішки, велосипеда чи авто. Коли ви на місці, на екрані код, під'їзд і квартира.
-- **Пам'ятає під'їзди.** Код і нотатки до будинку зберігаються й підставляються наступного разу.
-- **Рахує час.** Коли будете на кожній точці і коли закінчите, з урахуванням хвилин на передачу.
+- **Takes addresses the way you have them.** Search, a list pasted from a chat, or Share from a delivery app. The entrance, floor, flat and code are picked out of the text for you.
+- **Builds the order.** One button finds the shortest round, and you can change the order by hand.
+- **Leads to the door.** Its own street navigation with turn prompts, on foot, by bike or by car. Once you are there, the screen shows the code, the entrance and the flat.
+- **Remembers entrances.** The code and notes for a building are saved and filled in next time.
+- **Counts the time.** When you will be at every stop and when you will finish, including the minutes for handing over.
 
-## Як влаштовано
+## How it works
 
-Інтерфейс, пошук адрес, маршрути й навігація написані на JavaScript і лежать у `web/`. Android-застосунок (`android/`) показує їх і додає те, чого сторінка не вміє: «Поділитися», утримання екрана, вібрацію, оновлення. Будинки, вулиці й графіки беруться з відкритих даних «Коли Є».
+The interface, address search, routes and navigation are written in JavaScript and live in `web/`. The Android app (`android/`) shows them and adds what a page cannot do: Share, keeping the screen on, vibration and updates. Buildings, streets and schedules come from the open data of Коли Є.
 
 ```
-npm test                          # перевірки ядра
+npm test                          # checks of the core
 cd android && ./gradlew assembleDebug
 ```
 
-## Зворотний зв’язок і підтримка
+## Feedback and support
 
-- Помилки та ідеї: [GitHub Issues](https://github.com/vkardin/porih/issues)
-- Програма безкоштовна. Якщо вона вам допомагає, її можна підтримати на [Ko-fi](https://ko-fi.com/vkardin) або [Donatello](https://donatello.to/vkardin). Зірка тут теж допомагає.
+- Bugs and ideas: [GitHub Issues](https://github.com/vkardin/porih/issues)
+- The program is free. If it helps you, you can support it on [Ko-fi](https://ko-fi.com/vkardin) or [Donatello](https://donatello.to/vkardin). A star here helps too.
 
-## Ліцензія
+## License
 
 [MIT](LICENSE) © vkardin
 
 <!-- project-family:start -->
-## Інші програми
+## More programs
 
-<p><a href="https://vkardin.github.io/video-glow/uk/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-video-glow-uk.svg" alt="Video Glow: М’яке світло навколо відео в колір кадру"></a><a href="https://vkardin.github.io/leveler/uk/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-leveler-uk.svg" alt="Leveler: Діалоги чути, вибухи не глушать"></a><a href="https://vkardin.github.io/snapt/uk/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-snapt-uk.svg" alt="Snapt: Скриншот однією клавішею, стрілки одразу поверх"></a><a href="https://vkardin.github.io/video-drift/uk/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-video-drift-uk.svg" alt="Video Drift: Відео у віконці поверх усього іншого"></a><a href="https://vkardin.github.io/koly/uk/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-koly-uk.svg" alt="Коли Є: Коли вимкнуть і коли ввімкнуть світло"></a><a href="https://vkardin.github.io/blackoutmode/uk/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-blackoutmode-uk.svg" alt="BlackoutMode: Ноутбук доживає до кінця відключення"></a><a href="https://vkardin.github.io/tukk/uk/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-tukk-uk.svg" alt="Tukk: Струснув телефон, засвітився ліхтарик"></a><a href="https://vkardin.github.io/klokko/uk/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-klokko-uk.svg" alt="Klokko: Спокійний годинник, поки телефон заряджається"></a><a href="https://vkardin.github.io/uni-homebot/uk/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-uni-homebot-uk.svg" alt="UNI: Домашній сервер відповідає в Telegram"></a></p>
+<p><a href="https://vkardin.github.io/video-glow/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-video-glow-en.svg" alt="Video Glow: Soft light around the video, in the colours of the picture"></a><a href="https://vkardin.github.io/leveler/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-leveler-en.svg" alt="Leveler: You hear the dialogue, explosions don’t blast"></a><a href="https://vkardin.github.io/snapt/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-snapt-en.svg" alt="Snapt: A screenshot in one key, arrows right on top"></a><a href="https://vkardin.github.io/video-drift/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-video-drift-en.svg" alt="Video Drift: Video in a small window above everything else"></a><a href="https://vkardin.github.io/koly/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-koly-en.svg" alt="Коли Є: When the power goes off, and when it is back"></a><a href="https://vkardin.github.io/blackoutmode/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-blackoutmode-en.svg" alt="BlackoutMode: Your laptop lasts until the power is back"></a><a href="https://vkardin.github.io/tukk/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-tukk-en.svg" alt="Tukk: Shake the phone, the flashlight is on"></a><a href="https://vkardin.github.io/klokko/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-klokko-en.svg" alt="Klokko: A calm clock while your phone charges"></a><a href="https://vkardin.github.io/uni-homebot/"><img align="top" width="33.33%" src="https://raw.githubusercontent.com/vkardin/vkardin/main/assets/readme/tile-uni-homebot-en.svg" alt="UNI: Your home server answers in Telegram"></a></p>
 
-<p align="center"><a href="https://vkardin.github.io/uk/">Усі програми</a> · <a href="https://github.com/vkardin">github.com/vkardin</a></p>
+<p align="center"><a href="https://vkardin.github.io/">All programs</a> · <a href="https://github.com/vkardin">github.com/vkardin</a></p>
 <!-- project-family:end -->
