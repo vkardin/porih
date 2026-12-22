@@ -34,7 +34,11 @@ adb('shell', 'appops', 'set', PKG, 'REQUEST_INSTALL_PACKAGES', 'allow')
 print('before:', version(), flush=True)
 adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(15)
 shot('1-offer')
-tap('Update', 'Оновити', 'Обновить'); time.sleep(12)
+for n in range(3): # with no answer from GitHub the app asks again when it is opened next
+    if tap('Update', 'Оновити', 'Обновить', tries=4): break
+    adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); time.sleep(3)
+    adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(12)
+time.sleep(12)
 shot('2-installing')
 if version() != want: tap('Update', 'Install'); time.sleep(20)
 shot('3-after')

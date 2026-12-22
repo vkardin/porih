@@ -36,6 +36,7 @@ class Updater(private val activity: MainActivity) {
     private var offered: JSONObject? = null
     private var waitingForPermission = false
     @Volatile private var busy = false
+    private var retried = false // the network is often not up yet in the first seconds
 
     private val fromStore: Boolean by lazy {
         val installer = try {
@@ -65,6 +66,7 @@ class Updater(private val activity: MainActivity) {
             } catch (_: Exception) {
                 // Offline or GitHub is unreachable: try again next time.
                 if (byHand) say(R.string.update_offline)
+                else if (!retried) { retried = true; android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ if (!activity.isDestroyed) check() }, 30_000) }
             } finally {
                 busy = false
             }
