@@ -6,8 +6,9 @@ Writes one file per tile (4 map units, about 5.5 km) for the towns in the buildi
 
     roads      [class, flags, name, x, y, dx, dy, ...]; streets that meet share a point exactly;
                class 9 joins the loose end of a path to the way a few steps ahead
-    entrances  [x, y, facing, kind, ref, flats]
-    blocks     [x, y, levels, flats]          how high a building is and which flats it has
+    entrances  [x, y, facing, kind, ref, flats, n]   n: the number worked out for a door without one (doors.py)
+    guesses    [x, y, facing, n, flats]       doors nobody has mapped, worked out from the shape of the block
+    blocks     [x, y, levels, flats, doors, per]          the height, the flats; entrances and flats in one, worked out
     barriers   [x, y, kind]                   1 gate, 2 lift gate, 3 bollard, 4 locked for good
     places     [x, y, kind, name]             landmarks and shelters
 
@@ -25,6 +26,8 @@ from pathlib import Path
 
 import numpy as np
 import osmium
+
+import doors as entrances
 
 # The projection of the building tiles.
 LON0, LAT0, K = 22.0, 52.5, 82.0
@@ -129,9 +132,10 @@ class Second(osmium.SimpleHandler):
     def __init__(self, shared, doors, wanted, lonely) -> None:
         super().__init__()
         self.shared, self.doors, self.wanted = shared, doors, wanted
-        self.t = defaultdict(lambda: {"roads": [], "entrances": [], "blocks": [], "barriers": [], "places": []})
+        self.t = defaultdict(lambda: {"roads": [], "entrances": [], "blocks": [], "barriers": [], "places": [], "guesses": []})
         self.facing: dict[int, int] = {}
         self.lonely = lonely
+        self.homes: list = []
         self.lines: list = []
         self.ends: list = []  # (line, 0 or -1): nothing else starts here
         self.door_nodes: dict[int, tuple] = {}
@@ -219,6 +223,11 @@ class Second(osmium.SimpleHandler):
                 if area < 0:
                     nx, ny = -nx, -ny
                 self.facing[ref] = round(math.degrees(math.atan2(nx, -ny))) % 360
+        high = t.get("building:levels") or ""
+        if high.isdigit() and 4 <= int(high) <= 30 and t.get("building") in entrances.HOMES and (t.get("building") != "yes" or t.get("addr:housenumber")) \
+                and not (t.get("amenity") or t.get("office") or t.get("shop") or t.get("healthcare") or t.get("tourism")):
+            on = [(ref, p[0], p[1]) for p, ref in pts[:-1] if ref in self.doors]
+            self.homes.append(entrances.Block([p[0] for p in pts], int(high), on, self.tile(cx, cy)))
         levels, flats = clean(t.get("building:levels"), 4), clean(t.get("addr:flats") or t.get("building:flats"), 24)
         if (levels.isdigit() and int(levels) > 2) or flats:
             key = self.tile(cx, cy)
@@ -329,8 +338,20 @@ def simplify(p, i, j, tol):
 
 def write(second: Second, out: Path) -> dict:
     index = {}
+    bare = ("", "")
+    refs = defaultdict(lambda: bare, {i: (d[4], d[5]) for i, d in second.door_nodes.items() if d[3] < 3})
+    for b in second.homes:
+        b.doors = [d for d in b.doors if d[0] in refs]
+    named, placed, sections, examples = entrances.guess(second.homes, refs, second.lines)
+    print("blocks of flats", len(second.homes), "examples", examples, "numbers worked out", len(named), "doors worked out", len(placed), "in blocks", len(sections), flush=True)
+    est = {(round(x, 5), round(y, 5)): (n, per) for _, x, y, n, per in sections}
+    for t in second.t.values():
+        t["blocks"] = [(*b, *est.get((round(b[0], 5), round(b[1], 5)), ())) for b in t["blocks"]]
     for ref, (key, x, y, kind, num, flats) in second.door_nodes.items():
-        second.t[key]["entrances"].append((x, y, second.facing.get(ref, -1), kind, num, flats))
+        extra = (named[ref],) if ref in named and not num else ()
+        second.t[key]["entrances"].append((x, y, second.facing.get(ref, -1), kind, num, flats, *extra))
+    for key, x, y, facing, num, a, b in placed:
+        second.t[key]["guesses"].append((x, y, facing, num, f"{a}-{b}"))
     total = defaultdict(int)
     (out / "t").mkdir(parents=True, exist_ok=True)
     for (tx, ty), t in sorted(second.t.items()):
@@ -351,11 +372,11 @@ def write(second: Second, out: Path) -> dict:
                 roads.append(row)
         pt = lambda rows: [[*q(r[0], r[1]), *r[2:]] for r in rows]
         data = {"v": 1, "tile": [tx, ty], "names": list(names), "roads": roads, "entrances": pt(t["entrances"]),
-                "blocks": pt(t["blocks"]), "barriers": pt([b for b in t["barriers"] if b[2]]), "places": pt(t["places"])}
+                "blocks": pt(t["blocks"]), "barriers": pt([b for b in t["barriers"] if b[2]]), "places": pt(t["places"]), "guesses": pt(t["guesses"])}
         raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
         (out / "t" / f"{tx}_{ty}.json").write_text(raw, "utf-8")
         index[f"{tx}_{ty}"] = [len(raw) // 1024 + 1, len(t["entrances"])]
-        for k in ("roads", "entrances", "blocks", "barriers", "places"):
+        for k in ("roads", "guesses", "entrances", "blocks", "barriers", "places"):
             total[k] += len(data[k])
         total["shelters"] += sum(p[2] == "shelter" for p in t["places"])
         total["withFlats"] += sum(bool(e[5]) for e in t["entrances"])
