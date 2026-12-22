@@ -102,3 +102,9 @@ test('a house is reached from its own street', async () => {
   const s = town(), house = { ...(await at(500 + 302 * 8 + 150, 500 + 302 * 8 + 140)), street: 'Street 9' }, r = await s.route(await at(500, 500 + 302 * 8 + 151), house, 'walk');
   assert.ok(Math.abs(r.coords.at(-2)[1] - (await at(0, 500 + 302 * 9)).lat) < 1e-5);
 });
+
+test('a door is reached from the side it looks to, not through the building', async () => {
+  const s = town(), row = 500 + 302 * 8, p = await at(row + 150, row + 100), from = await at(row + 20, 500), behind = (await at(0, row)).lat;
+  const end = async (facing) => (await s.route(from, { ...p, facing }, 'walk')).coords.at(-2)[1];
+  assert.ok(Math.abs(await end(0) - behind) < 1e-5 && Math.abs(await end(180) - behind) > 1e-4);
+});

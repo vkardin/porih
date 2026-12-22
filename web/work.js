@@ -12,6 +12,7 @@ export function createWork() {
   const keepLog = () => { if (!write(LOG, log)) { log = log.slice(-500); write(LOG, log); } };
 
   return {
+    id,
     // ---- orders done and days ----
     done(s, more) {
       log = log.filter((x) => x.id !== s.id);
@@ -41,8 +42,19 @@ export function createWork() {
     // ---- doors, gates and notes people add ----
     base: () => base,
     add(item) {
-      const x = { id: id + '-' + Date.now().toString(36), at: Date.now(), own: true, ...item };
+      const x = { at: Date.now(), own: true, ...item, id: item.id || id + '-' + Date.now().toString(36) };
       base = base.filter((y) => y.id !== x.id); base.push(x);
+      write(BASE, base);
+      return x;
+    },
+    /** A delivery to an entrance: one record for a building and a number. The flats stay on the phone. */
+    see(b, ref, spot, flat, rangeOf, levels) {
+      const xid = `${id}-s${[...b + '|' + ref].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36)}`, old = base.find((x) => x.id === xid), n = old ? old.seen : 0;
+      const x = { id: xid, at: Date.now(), own: true, kind: 'door', b, ref: String(ref), facing: spot.facing, seen: Math.min(9, n + 1),
+        lon: old ? (old.lon * n + spot.lon) / (n + 1) : spot.lon, lat: old ? (old.lat * n + spot.lat) / (n + 1) : spot.lat, flats: old ? old.flats : '', at_flats: [...new Set([...((old && old.at_flats) || []), ...(flat ? [flat] : [])])].slice(-20) };
+      base = [...base.filter((y) => y.id !== xid), x];
+      const here = base.filter((y) => y.b === b && y.at_flats), all = here.flatMap((y) => y.at_flats.map((f) => ({ ref: Number(y.ref), flat: f })));
+      for (const y of here) { const r = rangeOf(all, Number(y.ref), levels); if (r !== y.flats) { y.flats = r; y.sent = false; } }
       write(BASE, base);
       return x;
     },
@@ -54,7 +66,7 @@ export function createWork() {
         for (let i = 0; i < wait.length; i += 20) {
           const part = wait.slice(i, i + 20);
           // The door code and the private note never leave the phone.
-          const r = await fetch(SHARED + '/add', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ by: id, items: part.map(({ id: xid, lon: x, lat: y, kind, ref, flats, levels, facing, pts, gone }) => ({ id: xid, lon: x, lat: y, kind, ref, flats, levels, facing, pts, gone })) }) });
+          const r = await fetch(SHARED + '/add', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ by: id, items: part.map(({ id: xid, lon: x, lat: y, kind, ref, flats, levels, facing, pts, b, seen, gone }) => ({ id: xid, lon: x, lat: y, kind, ref, flats, levels, facing, pts, b, seen, gone })) }) });
           if (!r.ok) throw new Error('HTTP ' + r.status);
           for (const x of part) { x.sent = true; x.by = id; }
         }

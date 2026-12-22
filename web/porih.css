@@ -37,7 +37,7 @@ button { font: inherit; color: inherit; }
 .is-nav .tools .fab:not(.follow), .is-placing .tools, .is-placing .top { display: none; }
 .timebar { position: absolute; left: 14px; right: 84px; z-index: 3; bottom: calc(var(--sheet-h, 260px) + 14px); display: grid; gap: 2px; padding: 10px 16px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
 .timebar b { font-size: 16px; } .timebar input { width: 100%; height: 34px; accent-color: var(--route); }
-.is-placing .map::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; z-index: 2; pointer-events: none;
+.is-placing:not(.is-walking) .map::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; z-index: 2; pointer-events: none;
   background: linear-gradient(#d6457a, #d6457a) 50% / 4px 100% no-repeat, linear-gradient(#d6457a, #d6457a) 50% / 100% 4px no-repeat; }
 .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { bottom: calc(var(--sheet-h, 260px) - 4px); }
 .maplibregl-ctrl-bottom-right { right: auto; left: 0; }
@@ -258,3 +258,6 @@ textarea.field-input { resize: vertical; line-height: 1.45; }
   .maplibregl-ctrl-bottom-right { bottom: 0; right: 80px; left: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .sheet, .toast { transition: none; } }
+
+.chip-guess { border: 1px dashed var(--muted); font: inherit; color: inherit; cursor: pointer; min-height: 40px; } .chip-guess .ic { display: flex; color: var(--muted); }
+.numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } .numbers button { min-height: 64px; border: 2px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--text); font-size: 24px; font-weight: 750; cursor: pointer; } .numbers button[aria-pressed="true"] { border-color: var(--route); }

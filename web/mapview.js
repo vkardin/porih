@@ -1,6 +1,7 @@
 // Поріг: the map. Buildings with numbers and power, doors, landmarks, the way and the stops, in several looks;
 // a town can be saved to work without a connection.
 import { toLonLat, toUnits, meters } from './engine.js';
+import { foldSeen } from './doors.js';
 import { THEMES, drawStyle } from './colours.js';
 
 const HOST = 'https://tiles.openfreemap.org/';
@@ -93,6 +94,7 @@ export function createMap(el, ml, { engine, look = 'auto', three = false, lang =
     const C = P();
     for (const id of Object.keys(data)) map.addSource(id, { type: 'geojson', data: data[id] });
     map.addImage('door', arrow(C.route), { pixelRatio: 2 });
+    map.addImage('door-guess', arrow(isDark() ? '#7d8aa6' : '#8b95a8'), { pixelRatio: 2 });
     map.addImage('door-own', arrow('#d6457a'), { pixelRatio: 2 });
     const label = (map.getStyle().layers.find((l) => l.type === 'symbol') || {}).id;
     const line = (id, source, color, width, opacity, before) => map.addLayer({ id, type: 'line', source, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': color, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, width[0], 17, width[1]], 'line-opacity': opacity } }, before);
@@ -114,7 +116,7 @@ export function createMap(el, ml, { engine, look = 'auto', three = false, lang =
     map.addLayer({ id: 'places', type: 'symbol', source: 'places', minzoom: 15.3, layout: { 'text-field': ['step', ['zoom'], ['get', 'i'], 17, ['case', ['==', ['get', 't'], ''], ['get', 'i'], ['concat', ['get', 'i'], '\n', ['get', 't']]]], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-max-width': 8, 'text-padding': 6 }, paint: { 'text-color': C.num, 'text-halo-color': C.halo, 'text-halo-width': 1.4 } });
     line('nav-casing', 'nav', C.casing, [6, 15], 1); line('nav-line', 'nav', C.route, [4, 9], 1);
     map.addLayer({ id: 'doors', type: 'symbol', source: 'doors', minzoom: 16.4, layout: { 'icon-image': ['get', 'im'], 'icon-rotate': ['get', 'r'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 16.4, 0.6, 18, 1.1],
-      'text-field': ['step', ['zoom'], ['get', 'ref'], 17.6, ['case', ['==', ['get', 'flats'], ''], ['get', 'ref'], ['concat', ['get', 'ref'], '\n', ['get', 'flats']]]], 'text-font': ['Noto Sans Bold'], 'text-size': 14, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': C.route, 'text-halo-color': C.halo, 'text-halo-width': 2 } });
+      'text-field': ['step', ['zoom'], ['get', 'ref'], 17.6, ['case', ['==', ['get', 'flats'], ''], ['get', 'ref'], ['concat', ['get', 'ref'], '\n', ['get', 'flats']]]], 'text-font': ['Noto Sans Bold'], 'text-size': 14, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': ['case', ['==', ['get', 'im'], 'door-guess'], C.num, C.route], 'text-halo-color': C.halo, 'text-halo-width': 2 } });
     map.addLayer({ id: 'stops', type: 'circle', source: 'stops', paint: { 'circle-radius': ['case', ['get', 'next'], 16, 13],
       'circle-color': ['match', ['get', 'p'], 'on', '#ffc94d', 'off', '#8d95a5', 'maybe', '#ff8a3d', 'done', C.done, '#c3cad8'], 'circle-stroke-color': ['case', ['get', 'next'], C.route, C.ink], 'circle-stroke-width': ['case', ['get', 'next'], 4, 2.5] } });
     map.addLayer({ id: 'stops-n', type: 'symbol', source: 'stops', layout: { 'text-field': ['get', 'n'], 'text-size': 14, 'text-font': ['Noto Sans Bold'], 'text-allow-overlap': true }, paint: { 'text-color': '#141a28' } });
@@ -157,7 +159,7 @@ export function createMap(el, ml, { engine, look = 'auto', three = false, lang =
       const s = engine.houses.tileSize, keys = [];
       for (let x = Math.floor(a.x / s); x <= Math.floor(z.x / s); x++) for (let y = Math.floor(a.y / s); y <= Math.floor(z.y / s); y++) if (engine.houses.tiles[x + '_' + y]) keys.push(x + '_' + y);
       const ts = (await Promise.all(keys.map((k) => engine.loadTile(k).catch(() => null)))).filter(Boolean);
-      const things = await engine.streets.things(a.x, a.y, z.x, z.y).catch(() => ({ key: '', entrances: [], blocks: [], barriers: [], places: [], ways: [] }));
+      const things = await engine.streets.things(a.x, a.y, z.x, z.y).catch(() => ({ key: '', entrances: [], blocks: [], barriers: [], places: [], ways: [], guesses: [] }));
       if (my !== seq || !ready) return;
       const sig = ts.map((t) => t.key).join() + '#' + things.key + '#' + ownSeq + look + three;
       if (sig === drawn) return;
@@ -177,12 +179,19 @@ export function createMap(el, ml, { engine, look = 'auto', three = false, lang =
       }
       put('houses', { type: 'FeatureCollection', features: feats });
       put('ways', { type: 'FeatureCollection', features: [...things.ways.map((w) => feat({ type: 'LineString', coordinates: w.c }, { k: w.cls })), ...own.filter((x) => x.pts).map((x) => feat({ type: 'LineString', coordinates: x.pts }, { k: 10, id: x.id }))] });
-      put('doors', { type: 'FeatureCollection', features: [...things.entrances.filter((d) => d.kind < 3), ...own.filter((x) => !x.pts)].map((d) => feat(point(d), { im: d.own ? 'door-own' : 'door', r: d.facing >= 0 ? (d.facing + 180) % 360 : 0, ref: d.ref || '', flats: d.flats || '' })) });
+      put('doors', { type: 'FeatureCollection', features: [...things.entrances.filter((d) => d.kind < 3), ...foldSeen(own.filter((x) => !x.pts)), ...guessesLeft(things.guesses)].map((d) => feat(point(d), { im: d.guess ? 'door-guess' : d.own && !d.learned ? 'door-own' : 'door', r: d.facing >= 0 ? (d.facing + 180) % 360 : 0, ref: d.ref || (d.n ? '≈' + d.n : ''), flats: d.guess ? '' : d.flats || '' })) });
       put('places', { type: 'FeatureCollection', features: [...things.places.map((x) => feat(point(x), { i: PLACES[x.kind] || '•', t: x.name })), ...things.barriers.filter((x) => x.kind < 3).map((x) => feat(point(x), { i: x.kind === 2 ? '🚧' : '🚪', t: '' }))] });
       colour();
     } catch { /* offline and not saved: the basemap alone */ }
   }
   let own = [], ownSeq = 0;
+  /** Worked out doors give way to what people know: to a door nearby, and all of a building once half of it is known. */
+  function guessesLeft(list) {
+    const mine = own.filter((x) => x.kind === 'door'), by = new Map();
+    if (!mine.length) return list;
+    for (const g of list) { if (!by.has(g.run)) by.set(g.run, []); by.get(g.run).push(g); }
+    return [...by.values()].flatMap((l) => { const left = l.filter((g) => !mine.some((d) => Math.abs(d.lat - g.lat) < 0.0003 && meters(d, g) < 14)); return (l.length - left.length) * 2 >= l.length ? [] : left; });
+  }
   map.on('moveend', refresh);
 
   // ---- taps ----

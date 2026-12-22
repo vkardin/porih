@@ -96,6 +96,12 @@ shot('4-building')
 print('building card:', has_text('Додати під'), flush=True)
 tap_text('Закрити'); time.sleep(3)
 
+# A block whose entrances nobody mapped: worked out ones, then a walk along it.
+page("window.porih.receiveShare('Європейський бульвар 9, кв 41')"); time.sleep(8)
+page("window.porih.map.jumpTo({ center: [33.4423, 47.9376], zoom: 17.8 })"); time.sleep(6)
+shot('4-guessed')
+page("document.querySelector('.next, .card, article') && document.querySelector('.chip-guess') ? document.querySelector('.chip-guess').textContent : 'no guess'")
+
 # The trip, also behind another app.
 adb('emu', 'geo', 'fix', '33.3860', '47.9110'); time.sleep(3)
 tap_text('Поїхали'); time.sleep(10)

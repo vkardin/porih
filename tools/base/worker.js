@@ -28,7 +28,9 @@ export function cleanItem(x, by) {
   const flats = String(x.flats || '').replace(/[^\d,;–-]/g, '').slice(0, 40);
   if (kind === 'door' && !ref && !flats) return null;
   const facing = Number.isFinite(Number(x.facing)) ? Math.round(Number(x.facing)) : -1;
-  return { id, lon: Number(lon.toFixed(6)), lat: Number(lat.toFixed(6)), kind, ref, flats, facing: facing >= 0 && facing < 360 ? facing : -1, at: Date.now(), by };
+  // A door learnt from deliveries: which building it is of (its point) and how many times it was confirmed.
+  const b = /^\d{2}\.\d{1,6},\d{2}\.\d{1,6}$/.test(String(x.b || '')) ? String(x.b) : undefined, seen = b && x.seen ? Math.max(1, Math.min(9, Math.round(Number(x.seen)) || 1)) : undefined;
+  return { id, ...(b ? { b } : {}), ...(seen ? { seen } : {}), lon: Number(lon.toFixed(6)), lat: Number(lat.toFixed(6)), kind, ref, flats, facing: facing >= 0 && facing < 360 ? facing : -1, at: Date.now(), by };
 }
 
 async function add(request, env) {

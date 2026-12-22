@@ -1,6 +1,7 @@
 // Поріг: the data and the arithmetic behind the courier's day.
 // Buildings, streets and outage schedules come from the open data of «Коли Є»; nothing here needs a server of our own.
 
+import { doorsOf, foldSeen } from './doors.js';
 import { createStreets, ranges } from './streets.js';
 
 export const DATA_BASE = 'https://vkardin.github.io/koly/v1/';
@@ -332,12 +333,11 @@ export function createEngine({ base = DATA_BASE, fetchImpl = (u, i) => fetch(u, 
     const u = toUnits(hs.lon, hs.lat), r = 0.16, ring = await outline(hs).catch(() => null);
     const t = await streets.things(u.x - r, u.y - r, u.x + r, u.y + r).catch(() => null);
     const at = (p) => (ring ? remaining(ring, p).off : meters(hs, p) - 20);
-    const doors = [...own, ...(t ? t.entrances : [])].filter((d) => Math.abs(d.lat - hs.lat) < 0.003 && at(d) < 7);
-    // A door people described replaces the bare one drawn in the same place.
-    const out = doors.filter((d, i) => d.own || !doors.some((o, j) => j !== i && o.own && meters(o, d) < 6)).sort((a, b) => (parseInt(a.ref, 10) || 99) - (parseInt(b.ref, 10) || 99));
+    const here = (l) => l.filter((d) => Math.abs(d.lat - hs.lat) < 0.003 && at(d) < 7);
+    const out = doorsOf(here(foldSeen(own)), here(t ? t.entrances : []), here(t ? t.guesses : []));
     const b = t && t.blocks.map((x) => ({ x, d: meters(hs, x) })).filter((x) => x.d < 12).sort((p, q) => p.d - q.d)[0];
     const span = b && ranges(b.x.flats);
-    return { doors: out, levels: b ? b.x.levels : 0, total: span && span.length === 1 && span[0][0] === 1 ? span[0][1] : 0, outline: ring };
+    return { doors: out, levels: b ? b.x.levels : 0, total: span && span.length === 1 && span[0][0] === 1 ? span[0][1] : 0, outline: ring, est: b && b.x.count ? { count: b.x.count, per: b.x.per } : null };
   }
   /** The groups of a saved stop as the data has them now (operators renumber them). */
   async function refresh(stop) {

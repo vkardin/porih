@@ -2,6 +2,7 @@
 import { createEngine, parseLine, splitAddresses, timeline, nextTurn, remaining, lengthM, meters, bearing, clock, kyivNow, hm, SPEEDS } from './engine.js';
 import { doorOfFlat, ranges } from './streets.js';
 import { createMap, LOOKS } from './mapview.js';
+import { axes, houseKey, rangeOf, refNo, walked } from './doors.js';
 import { createWork, dayOf } from './work.js';
 import { TEXTS, pickLang } from './i18n.js';
 
@@ -55,6 +56,7 @@ function h(tag, attrs, ...kids) {
 }
 const ICON = {
   undo: '<path d="M8 6 4 10l4 4M4 10h10a5 5 0 0 1 0 10h-3"/>',
+  walk: '<circle cx="13" cy="4.5" r="1.8"/><path d="m10 21 2.500-6-2-3 1-4.500 3.500 2.500 3 1M12.500 15l3 6M11.500 7.500 8 10v3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   paste: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
   back: '<path d="M15 5 8 12l7 7"/>',
@@ -194,7 +196,7 @@ let me = null; // { lon, lat, heading, acc }
 let plan = { items: [], m: 0, end: null };
 let planSeq = 0;
 /** Where the way ends: the known door of the stop, else the building. */
-const doorPoint = (s) => (s.door && Number.isFinite(s.door.lon) ? { lon: s.door.lon, lat: s.door.lat } : { lon: s.lon, lat: s.lat, street: s.number ? s.street : '' });
+const doorPoint = (s) => (s.door && Number.isFinite(s.door.lon) ? { lon: s.door.lon, lat: s.door.lat, facing: s.door.facing ?? -1 } : { lon: s.lon, lat: s.lat, street: s.number ? s.street : '' });
 const dueMs = (s) => { if (!s.due) return 0; const [a, b] = s.due.split(':').map(Number); return Date.now() + (a * 60 + b - kyivNow().minute) * 60000; };
 const lateBy = (s, eta) => (s.due && eta ? Math.round((eta - dueMs(s)) / 60000) : 0);
 async function replan() {
@@ -249,7 +251,8 @@ function doorChips(s, big) {
   const wrap = h('div', { class: big ? 'door door-big' : 'door' });
   if (e.code) wrap.append(h('span', { class: 'chip chip-code' }, h('small', null, T.codeShort), h('b', null, e.code)));
   const g = s.guess || {};
-  if (e.entrance || g.ref) wrap.append(h('span', { class: 'chip' }, h('small', null, T.entranceShort), h('b', null, e.entrance || (g.sure ? '' : '≈ ') + g.ref)));
+  if (!e.entrance && g.ref && !g.sure && s.id && !s.done) wrap.append(h('button', { class: 'chip chip-guess', type: 'button', 'aria-label': T.entrancePick, onclick: () => pickEntrance(s) }, h('small', null, T.entranceShort), h('b', null, '≈ ' + g.ref), icon('edit', 16)));
+  else if (e.entrance || g.ref) wrap.append(h('span', { class: 'chip' }, h('small', null, T.entranceShort), h('b', null, e.entrance || g.ref)));
   if (!e.floor && g.floor) wrap.append(h('span', { class: 'chip' }, h('small', null, T.floorShort), h('b', null, '≈ ' + g.floor)));
   if (e.floor) wrap.append(h('span', { class: 'chip' }, h('small', null, T.floorShort), h('b', null, e.floor)));
   if (e.flat) wrap.append(h('span', { class: 'chip' }, h('small', null, T.flatShort), h('b', null, e.flat)));
@@ -305,7 +308,11 @@ function renderDock() {
   const small = (name, label, fn, attrs) => h('button', { class: 'dock-btn', type: 'button', onclick: fn, ...attrs }, icon(name, 24), h('span', null, label));
   const kids = [];
   if (placing) {
-    if (placing.kind === 'path') {
+    if (placing.kind === 'walk') {
+      const n = placing.taps.length;
+      kids.push(n ? small('undo', T.undo, () => { placing.taps.pop(); showWalk(); }) : small('close', T.cancel, () => endPlacing()), h('button', { class: 'btn btn-primary', type: 'button', onclick: walkTap }, icon('door', 24), T.walkHere(placing.first + n)),
+        n ? small('check', T.ready, finishWalk) : h('span'));
+    } else if (placing.kind === 'path') {
       const n = placing.pts.length;
       kids.push(n ? small('undo', T.undo, () => { placing.pts.pop(); drawPath(); }) : small('close', T.cancel, () => endPlacing()), h('button', { class: 'btn btn-primary', type: 'button', onclick: pathPoint }, icon('plus', 24), T.pathPoint),
         n > 1 ? small('check', T.ready, savePath) : h('span'));
@@ -327,7 +334,7 @@ function renderDock() {
       small('more', T.more, (e) => openMenu(e.currentTarget), { 'aria-haspopup': 'menu' }));
   }
   // Same buttons as before: leave them, so a tap in progress is not lost to the half-minute refresh.
-  const sig = kids.map((k) => k.textContent + (k.href || '')).join('|') + (s ? s.id : '') + (focus ? doorKey(focus.hs) + focus.flat : '') + !!placing + (placing && placing.pts ? placing.pts.length : '');
+  const sig = kids.map((k) => k.textContent + (k.href || '')).join('|') + (s ? s.id : '') + (focus ? doorKey(focus.hs) + focus.flat : '') + !!placing + (placing && placing.pts ? placing.pts.length : placing && placing.taps ? 'w' + placing.taps.length : '');
   if (dock.dataset.sig === sig) return;
   dock.dataset.sig = sig;
   dock.replaceChildren(...kids);
@@ -335,7 +342,7 @@ function renderDock() {
 
 function render() {
   renderDock();
-  if (placing) { sheetBody.replaceChildren(h('div', { class: 'empty' }, h('h2', null, placing.kind === 'path' ? T.addPath : T.placeTitle), h('p', null, placing.kind === 'path' ? T.pathText(placing.pts.length) : T.placeText))); return; }
+  if (placing) { sheetBody.replaceChildren(h('div', { class: 'empty' }, h('h2', null, placing.kind === 'walk' ? addrOf(placing.hs) : placing.kind === 'path' ? T.addPath : T.placeTitle), h('p', null, placing.kind === 'walk' ? T.walkText(placing.taps.length) : placing.kind === 'path' ? T.pathText(placing.pts.length) : T.placeText))); return; }
   if (focus) { if (!sheetBody.contains(document.activeElement) || document.activeElement.tagName !== 'INPUT') sheetBody.replaceChildren(houseCard()); return; }
   const all = state.stops, active = all.filter((s) => !s.done), done = all.length - active.length;
   const out = [];
@@ -393,6 +400,7 @@ function markDone(id, why) {
   const s = state.stops.find((x) => x.id === id);
   if (!s) return;
   rememberDoor(s);
+  if (!why) learnDoor(s, me);
   if (native && native.vibrate) native.vibrate(30);
   const before = JSON.stringify(state.stops), sorted = state.sorted;
   s.done = true;
@@ -481,14 +489,42 @@ async function findDoor(s) {
   let door = null, guess = null;
   try {
     const b = await engine.building(s, work.base().filter((x) => x.kind === 'door' && !x.gone));
-    if (e.flat) guess = doorOfFlat(e.flat, b.doors, b.levels, b.total);
+    if (e.flat) guess = doorOfFlat(e.flat, b.doors, b.levels, b.total, b.est);
     const ref = e.entrance || (guess && guess.ref);
     door = (ref && b.doors.find((d) => String(parseInt(d.ref, 10)) === String(parseInt(ref, 10)) && !/–/.test(ref))) || (guess && guess.door) || (b.doors.length === 1 ? b.doors[0] : null);
   } catch { return; }
   const was = JSON.stringify([s.door, s.guess]);
-  s.door = door ? { lon: door.lon, lat: door.lat, ref: door.ref } : null;
+  s.door = door ? { lon: door.lon, lat: door.lat, ref: door.ref, facing: door.facing ?? -1 } : null;
   s.guess = guess ? { ref: guess.ref, floor: guess.floor, sure: guess.sure } : null;
   if (JSON.stringify([s.door, s.guess]) !== was) { if (nextStop() === s) resetLeg(); changed(); }
+}
+/** The number read on the door, when the app only supposed it. */
+function pickEntrance(s) {
+  const many = Math.max(8, refNo(s.guess && s.guess.ref) + 3);
+  panel(`${addrOf(s)}: ${T.entrance.toLowerCase()}`, [h('p', { class: 'hint' }, T.entranceWhy), h('div', { class: 'numbers' }, Array.from({ length: many }, (_, i) => String(i + 1)).map((n) =>
+    h('button', { type: 'button', 'aria-pressed': String(s.guess && s.guess.ref === n), onclick: () => { s.extras = { ...s.extras, entrance: n }; goBack(); findDoor(s); changed(); } }, n)))], null);
+  layer.querySelector('.panel-body').classList.add('from-bottom');
+}
+/**
+ * A delivery teaches where an entrance is: the phone is by the door, the number is in the order. Without a number
+ * it counts only when the place agrees with the entrance worked out for the flat.
+ */
+async function learnDoor(s, at) {
+  if (!at || at.guess || !(at.acc <= 25) || !s.number || s.kind === 'pickup') return;
+  try {
+    const b = await engine.building(s, doorsAdded()), ax = axes(b.outline), e = s.extras || {}, ref = refNo(e.entrance), flat = parseInt(e.flat, 10) || 0;
+    if (!ax) return;
+    const known = b.doors.find((d) => refNo(d.ref) === (ref || refNo(s.guess && s.guess.ref)));
+    if (known && !known.guess && !known.learned) return;
+    const p = ax.uv(at), off = Math.max(Math.abs(p.v) - ax.width / 2, -p.u, p.u - ax.length);
+    if (off > 20 || (ax.plain && Math.abs(p.v) < 1)) return;
+    const n = b.est ? b.est.count : 0, w = n ? ax.length / n : 0, u = Math.max(1, Math.min(ax.length - 1, w ? (Math.min(n - 1, Math.max(0, Math.floor(p.u / w))) + 0.5) * w : p.u));
+    if (!ref) {
+      if (!known || !known.guess || !(at.acc <= 15) || meters(known, at) > Math.max(12, w * 0.6)) return;
+      work.see(houseKey(s), refNo(known.ref), known, flat, rangeOf, b.levels);
+    } else work.see(houseKey(s), ref, known && known.guess && meters(known, at) < 25 ? known : ax.plain ? ax.wall(u, p.v) : { lon: at.lon, lat: at.lat, facing: -1 }, flat, rangeOf, b.levels);
+    ownChanged(); sendBase();
+  } catch { /* no data of the building: nothing is learnt */ }
 }
 const clean = (e) => Object.fromEntries(Object.entries(e || {}).filter(([, v]) => v));
 
@@ -759,7 +795,7 @@ function houseCard() {
   const known = doors[doorKey(hs)] || {};
   const result = h('p', { class: 'find' });
   const find = () => {
-    const f = focus.flat && info ? doorOfFlat(focus.flat, info.doors, info.levels, info.total) : null;
+    const f = focus.flat && info ? doorOfFlat(focus.flat, info.doors, info.levels, info.total, info.est) : null;
     result.textContent = f ? T.findText(f) : focus.flat && info ? T.findNone : '';
     result.classList.toggle('is-sure', !!(f && f.sure));
   };
@@ -771,9 +807,10 @@ function houseCard() {
     known.code || known.note ? doorChips({ extras: known }) : null,
     h('div', { class: 'flat-row' }, flat, result),
     dayBars(hs),
-    !info ? h('p', { class: 'hint' }, '…') : info.doors.length ? h('ul', { class: 'doors' }, info.doors.map((d) => h('li', null, icon('door', 20), h('b', null, d.ref ? `${T.entrance} ${d.ref}` : T.entranceNoNumber), h('span', null, d.flats ? `${T.flatShort} ${d.flats}` : d.others ? T.byOthers : ''),
+    !info ? h('p', { class: 'hint' }, '…') : info.doors.length ? h('ul', { class: info.doors.some((d) => d.guess) ? 'doors has-guess' : 'doors' }, info.doors.map((d) => h('li', null, icon('door', 20), h('b', null, d.ref ? `${T.entrance} ${d.guess ? '≈ ' : ''}${d.ref}` : T.entranceNoNumber), h('span', null, d.flats ? `${T.flatShort} ${d.guess ? '≈ ' : ''}${d.flats}` : d.others ? T.byOthers : ''),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': T.edit, onclick: () => openDoor(hs, d) }, icon('edit', 18))))) : h('p', { class: 'hint' }, T.noDoors),
     h('div', { class: 'actions' }, h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => startPlacing('door') }, icon('door', 20), T.addDoor),
+      h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => startWalk(hs) }, icon('walk', 20), T.walkDoors),
       h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => openCode(hs) }, T.addCode),
       h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => startPlacing('gate') }, T.addGate)));
 }
@@ -790,6 +827,46 @@ function startPlacing(kind, item) {
   document.body.classList.add('is-placing');
   if (mapOk()) map.easeTo({ center: item ? [item.lon, item.lat] : [placing.hs.lon, placing.hs.lat], zoom: 19, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 300 });
   render();
+}
+/** Walking along a building: a tap at every entrance, the number goes up by itself. */
+function startWalk(hs) {
+  if (!me || me.guess) { toast(T.locating); return; }
+  setTall(false);
+  placing = { kind: 'walk', hs, taps: [], first: 1 };
+  document.body.classList.add('is-placing', 'is-walking');
+  showWalk();
+}
+function showWalk() {
+  if (view) view.pick(focus && focus.info ? focus.info.outline : null);
+  if (mapOk()) { map.easeTo({ center: [me.lon, me.lat], zoom: 18.5, pitch: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 300 }); view.setOwn([...work.base().filter((x) => !x.gone), ...placing.taps.map((t, i) => ({ ...t, kind: 'door', own: true, facing: -1, ref: String(placing.first + i) }))]); }
+  render();
+}
+function walkTap() {
+  if (!me || me.guess || me.acc > 40) { toast(T.locating); return; }
+  const ax = focus && focus.info && axes(focus.info.outline);
+  if (meters(me, placing.hs) > (ax ? ax.length / 2 : 0) + 45) { toast(T.walkFar); return; }
+  placing.taps.push({ lon: me.lon, lat: me.lat });
+  buzz(40);
+  showWalk();
+}
+function finishWalk() {
+  const { hs, taps } = placing, info = focus && focus.info, ring = info && info.outline, lv = info ? info.levels : 0;
+  let first = 1, last = info && info.est && info.est.per && info.est.count === taps.length ? String(info.est.per) : '';
+  const word = h('b', null, '1');
+  const step = (n) => { first = Math.max(1, Math.min(39, first + n)); word.textContent = first; };
+  panel(`${addrOf(hs)}: ${T.entrances(taps.length)}`, [
+    h('p', { class: 'hint' }, T.walkFlats),
+    h('div', { class: 'fields' }, h('label', { class: 'field' }, h('span', null, T.walkLast), h('input', { class: 'field-input', inputmode: 'numeric', autocomplete: 'off', placeholder: lv ? String(lv * 4) : '36', value: last, oninput: (ev) => { last = ev.target.value.trim(); } }))),
+    h('div', { class: 'set' }, h('h3', null, T.walkFirst), h('div', { class: 'stepper' }, h('button', { type: 'button', 'aria-label': '−', onclick: () => step(-1) }, '−'), word, h('button', { type: 'button', 'aria-label': '+', onclick: () => step(1) }, '+'))),
+  ], h('button', { class: 'btn btn-primary', type: 'button', onclick: () => {
+    const per = parseInt(last, 10) || 0, b = houseKey(hs);
+    // A new walk replaces what this phone had for the building.
+    for (const x of work.base().filter((y) => y.kind === 'door' && y.b === b && !y.others && !y.gone && !y.seen)) work.remove(x.id);
+    walked(ring, taps, first, per > 1 && per < 400 ? per : 0).forEach((d, i) => work.add({ id: `${work.id}-${Date.now().toString(36)}${i}`, kind: 'door', b, ...d }));
+    goBack(); endPlacing(); ownChanged(); sendBase(); toast(T.walkSaved(taps.length));
+    for (const s of state.stops) if (!s.done && doorKey(s) === doorKey(hs)) findDoor(s);
+  } }, T.save));
+  layer.querySelector('.panel-body').classList.add('from-bottom');
 }
 /** A path that is not on the map: the cross is moved along it, every bend is a point. */
 function startPath() {
@@ -820,7 +897,7 @@ function openPath(id) {
     h('button', { class: 'btn btn-primary', type: 'button', onclick: goBack }, T.ready));
   layer.querySelector('.panel-body').classList.add('from-bottom');
 }
-function endPlacing() { placing = null; document.body.classList.remove('is-placing'); render(); if (focus) showHouse(focus.hs); }
+function endPlacing() { const walk = placing && placing.kind === 'walk'; placing = null; document.body.classList.remove('is-placing', 'is-walking'); if (walk) ownChanged(); render(); if (focus) showHouse(focus.hs); }
 async function placeHere() {
   const { hs, kind, item } = placing, c = map.getCenter();
   let spot = { lon: c.lng, lat: c.lat, facing: -1 };
@@ -845,12 +922,12 @@ function openDoor(hs, d, fresh) {
   const f = (key, label, attrs) => h('label', { class: 'field' }, h('span', null, label), h('input', { class: 'field-input', autocomplete: 'off', inputmode: 'numeric', value: v[key], ...attrs, oninput: (ev) => { v[key] = ev.target.value.trim(); } }));
   panel(`${addrOf(hs)}: ${T.entrance.toLowerCase()}`, [
     h('p', { class: 'hint' }, T.doorHint),
-    !fresh && d.own && !d.others ? h('button', { class: 'btn btn-danger', type: 'button', onclick: () => { work.remove(d.id); goBack(); ownChanged(); sendBase(); showHouse(hs); } }, T.remove) : null,
+    !fresh && d.own && !d.others && !d.learned ? h('button', { class: 'btn btn-danger', type: 'button', onclick: () => { work.remove(d.id); goBack(); ownChanged(); sendBase(); showHouse(hs); } }, T.remove) : null,
     !fresh ? h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => { goBack(); startPlacing('door', d); } }, T.moveDoor) : null,
     h('div', { class: 'fields' }, f('ref', T.doorNumber), f('flats', T.doorFlats, { placeholder: '1-36', inputmode: 'text' }))],
   h('button', { class: 'btn btn-primary', type: 'button', onclick: () => {
     if (v.flats && !ranges(v.flats).length) { toast(T.flatsBad); return; }
-    work.add({ id: d.own && !d.others ? d.id : undefined, ...(d.own && !d.others ? { id: d.id } : {}), kind: 'door', lon: d.lon, lat: d.lat, facing: d.facing ?? -1, ref: v.ref, flats: v.flats, sent: false });
+    work.add({ ...(d.own && !d.others && !d.learned ? { id: d.id } : {}), kind: 'door', b: houseKey(hs), lon: d.lon, lat: d.lat, facing: d.facing ?? -1, ref: v.ref, flats: v.flats, sent: false });
     goBack(); ownChanged(); toast(T.doorSaved); sendBase(); showHouse(hs);
     for (const s of state.stops) if (!s.done && doorKey(s) === doorKey(hs)) findDoor(s);
   } }, T.save));
@@ -1227,7 +1304,7 @@ async function steer() {
   const radius = state.settings.radius;
   const arrived = d <= (nav.arrived ? radius + 25 : radius); // no flicker at the edge
   const e = s.extras || {}, ref = e.entrance || (s.guess && s.guess.ref) || '', floor = e.floor || (s.guess && s.guess.floor) || '';
-  if (arrived && !nav.buzzed) { nav.buzzed = true; buzz(250); setTall(false); say([T.arrived, ref ? `${T.entrance} ${ref}` : '', floor ? `${T.floor} ${floor}` : ''].filter(Boolean).join('. ')); }
+  if (arrived && !nav.buzzed) { nav.buzzed = true; buzz(250); setTall(false); say([T.arrived, ref ? `${!e.entrance && s.guess && !s.guess.sure ? T.probably + ' ' : ''}${T.entrance} ${ref}` : '', floor ? `${T.floor} ${floor}` : ''].filter(Boolean).join('. ')); }
   if (arrived !== nav.arrived) { nav.arrived = arrived; render(); } else updateNextMeta(s);
   // The banner: the next turn, or "you are here".
   const turn = nav.leg && nav.leg.turns && nav.leg.turns.find((t) => t.at > rest.done + 2);

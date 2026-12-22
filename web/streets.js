@@ -43,9 +43,11 @@ export function createStreets(getJson) {
   function unpack(d) {
     const s = index.tileSize, q = index.q, at = (x, y) => toLonLat(d.tile[0] * s + x / q, d.tile[1] * s + y / q);
     const pt = (r) => { const [lon, lat] = at(r[0], r[1]); return { lon, lat }; };
+    let run = 0; // the guesses of one building follow one another
     return {
-      entrances: d.entrances.map((r) => ({ ...pt(r), facing: r[2], kind: r[3], ref: r[4], flats: r[5] })),
-      blocks: d.blocks.map((r) => ({ ...pt(r), levels: r[2], flats: r[3] })),
+      entrances: d.entrances.map((r) => ({ ...pt(r), facing: r[2], kind: r[3], ref: r[4], flats: r[5], n: r[6] || 0 })),
+      guesses: (d.guesses || []).map((r, i, all) => { const q = all[i - 1]; if (!q || q[2] !== r[2] || Math.abs(q[3] - r[3]) !== 1) run++; return { ...pt(r), facing: r[2], kind: 1, ref: String(r[3]), flats: r[4], guess: true, run: `${d.tile.join('_')}:${run}` }; }),
+      blocks: d.blocks.map((r) => ({ ...pt(r), levels: r[2], flats: r[3], count: r[4] || 0, per: r[5] || 0 })),
       barriers: d.barriers.map((r) => ({ ...pt(r), kind: r[2] })),
       ways: d.roads.filter((r) => r[0] > 3 && r[0] !== 9).map((r) => { let x = r[3], y = r[4]; const c = [at(x, y)]; for (let i = 5; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; c.push(at(x, y)); } return { cls: r[0], c }; }),
       places: d.places.map((r) => ({ ...pt(r), kind: r[2], name: r[3] })),
@@ -62,7 +64,7 @@ export function createStreets(getJson) {
     await loadIndex();
     const keys = keysIn(x0, y0, x1, y1).filter((k) => index.tiles[k]);
     const got = (await Promise.all(keys.map((k) => loadTile(k).catch(() => null)))).filter(Boolean);
-    return { key: keys.join(), entrances: got.flatMap((t) => t.entrances), blocks: got.flatMap((t) => t.blocks), barriers: got.flatMap((t) => t.barriers), places: got.flatMap((t) => t.places), ways: got.flatMap((t) => t.ways) };
+    return { key: keys.join(), entrances: got.flatMap((t) => t.entrances), blocks: got.flatMap((t) => t.blocks), barriers: got.flatMap((t) => t.barriers), places: got.flatMap((t) => t.places), ways: got.flatMap((t) => t.ways), guesses: got.flatMap((t) => t.guesses) };
   }
 
   // ---- the network, grown tile by tile ----
@@ -177,16 +179,17 @@ export function createStreets(getJson) {
     const u = toUnits(p.lon, p.lat);
     const ok = (e) => (weight(by, eCls[e], eFlag[e], false) || weight(by, eCls[e], eFlag[e], true)) && size[find(eTo[e])] >= 300;
     let list = [];
-    for (const r of [70, 180, 500]) { list = around(u, r / M, ok); if (list.length) break; }
+    const out = p.facing >= 0 ? [Math.sin(p.facing * Math.PI / 180), -Math.cos(p.facing * Math.PI / 180)] : null; // where a door looks
+    for (const r of [out ? 130 : 70, 180, 500]) { list = around(u, r / M, ok); if (list.length) break; }
     if (!list.length) return null;
     const street = plain(p.street), nearest = Math.min(...list.map((x) => x.d));
     const block = street && blocks.some((b) => b.levels > 3 && Math.hypot(b.x - u.x, b.y - u.y) < 0.012);
     const best = new Map();
     for (const x of list) {
-      if (x.d > nearest * 2 + 30 / M) continue;
+      if (x.d > nearest * 2 + (out ? 60 : 30) / M) continue;
       const cls = eCls[x.e], name = names[eName[x.e]], mine = street && name && plain(name) === street, yard = !name && (cls === 4 || cls === 5 || cls === OWN);
       const k = !street ? 2 : block ? (yard ? 1.2 : 2.5) : mine ? 1 : cls < 4 ? (name ? 4 : 3) : 2;
-      const c = { ...x, d: x.d * M, acc: x.d * M * k + (street && !block && name && !mine && cls < 4 ? 40 : 0) }, key = `${cls}|${eName[x.e]}|${name ? '' : x.e}`;
+      const c = { ...x, d: x.d * M, acc: x.d * M * k + (street && !block && name && !mine && cls < 4 ? 40 : 0) + (out && (x.x - u.x) * out[0] + (x.y - u.y) * out[1] < -3 / M ? 150 : 0) }, key = `${cls}|${eName[x.e]}|${name ? '' : x.e}`;
       if (!best.has(key) || best.get(key).acc > c.acc) best.set(key, c);
     }
     return [...best.values()].sort((a, b) => a.acc - b.acc).slice(0, 6);
@@ -322,21 +325,26 @@ export const ranges = (text) => String(text || '').split(/[;,]/).map((r) => r.ma
  * Which door leads to a flat and on which floor it is. `doors` are the doors of one building ({ ref, flats }),
  * `levels` its height, `total` the number of flats when known. { ref, floor, sure } or null.
  */
-export function doorOfFlat(flat, doors, levels, total) {
+export function doorOfFlat(flat, all, levels, total, est) {
   const n = parseInt(flat, 10);
   if (!n) return null;
-  const known = doors.map((d) => ({ d, r: ranges(d.flats) })).filter((x) => x.r.length);
+  const doors = all.filter((d) => !d.guess || est); // a guessed door is a place to go, never a proof
+  const known = doors.filter((d) => !d.guess).map((d) => ({ d, r: ranges(d.flats) })).filter((x) => x.r.length);
   const floorIn = (from, count) => (levels > 1 && count >= levels ? Math.min(levels, Math.floor((n - from) / Math.max(1, Math.round(count / levels))) + 1) : null);
   for (const { d, r } of known) {
     const hit = r.find(([a, b]) => n >= a && n <= b);
     if (hit) return { ref: d.ref, door: d, floor: r.length === 1 ? floorIn(hit[0], hit[1] - hit[0] + 1) : null, sure: true };
   }
-  const nums = [...new Set(doors.map((d) => parseInt(d.ref, 10)).filter((x) => x > 0 && x < 40))].sort((a, b) => a - b);
+  const nums = [...new Set(doors.filter((d) => !d.guess).map((d) => parseInt(d.ref, 10)).filter((x) => x > 0 && x < 40))].sort((a, b) => a - b);
   const whole = nums.length > 0 && nums[0] === 1 && nums[nums.length - 1] === nums.length;
   // One door's flats tell the rest: entrances of a block are usually alike and counted in a row.
   const one = known.find((x) => x.r.length === 1 && parseInt(x.d.ref, 10));
   let per = 0;
   if (one) { const k = parseInt(one.d.ref, 10), [a, b] = one.r[0]; per = b - a + 1; if (a !== (k - 1) * per + 1) return null; } else if (total && whole) per = Math.round(total / nums.length);
+  if (!per && est && est.count) {
+    const k = Math.min(est.count, Math.ceil(n / est.per)), a = (k - 1) * est.per;
+    return { ref: String(k), door: doors.find((x) => parseInt(x.ref, 10) === k) || null, floor: n <= a + est.per && levels >= 8 ? floorIn(a + 1, est.per) : null, sure: false };
+  }
   if (!per) return usual(n, levels, doors);
   const k = Math.ceil(n / per), d = doors.find((x) => parseInt(x.ref, 10) === k);
   return { ref: String(k), door: d || null, floor: floorIn((k - 1) * per + 1, per), sure: false };
