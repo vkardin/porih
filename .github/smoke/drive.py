@@ -106,7 +106,14 @@ tap_text('Зміна й гроші'); time.sleep(3)
 shot('13-shift')
 tap_text('Готово'); time.sleep(2)
 tap_text('Додати'); time.sleep(3)
-shot('14-add')
+shot('13-add')
+tap_text('Назад'); time.sleep(2)
+
+tap_text('Ще'); time.sleep(2)
+tap_text('Налаштування'); time.sleep(3)
+shot('14-settings')
+tap_text('Перевірити оновлення'); time.sleep(3)
+shot('14-update')
 tap_text('Назад'); time.sleep(2)
 
 # A screenshot of an order, shared into the app.

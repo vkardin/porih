@@ -992,10 +992,15 @@ function openSettings() {
   const val = stepper.querySelector('output');
   const num = (key, label) => h('label', { class: 'field' }, h('span', null, label), h('input', { class: 'field-input', inputmode: 'decimal', value: st[key] || '', oninput: (ev) => { st[key] = ev.target.value.replace(',', '.').trim(); save(); } }));
   const flip = (key, label) => h('button', { class: 'flip', type: 'button', role: 'switch', 'aria-checked': String(!!st[key]), onclick: (ev) => { st[key] = !st[key]; save(); ev.currentTarget.setAttribute('aria-checked', String(st[key])); if (key === 'alerts') checkAlert(); } }, h('span', null, label), h('i', { 'aria-hidden': 'true' }));
+  const autoSwitch = () => {
+    const now = native.autoUpdate();
+    return now === '' ? null : h('button', { class: 'flip', type: 'button', role: 'switch', 'aria-checked': now, onclick: (ev) => { const on = ev.currentTarget.getAttribute('aria-checked') !== 'true'; native.setAutoUpdate(on); ev.currentTarget.setAttribute('aria-checked', String(on)); } }, h('span', null, T.autoUpdate), h('i', { 'aria-hidden': 'true' }));
+  };
   panel(T.settings, [
     h('p', { class: 'about' }, T.about + (native && native.version ? ' · ' + native.version() : '')),
     h('section', { class: 'set' }, h('h3', null, T.language), h('div', { class: 'seg', role: 'radiogroup' }, [['uk', 'Українська'], ['ru', 'Русский'], ['en', 'English']].map(([v, label]) =>
       h('button', { type: 'button', role: 'radio', 'aria-checked': String(pickLang(st.lang) === v), onclick: () => { st.lang = v; save(); location.reload(); } }, label)))),
+    native && native.checkUpdate ? h('section', { class: 'set' }, h('h3', null, T.updates), autoSwitch(), h('div', { class: 'actions' }, h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => native.checkUpdate() }, T.checkUpdate))) : null,
     h('section', { class: 'set' }, h('h3', null, T.copyTitle), h('p', { class: 'hint' }, T.copyText), h('div', { class: 'actions' }, h('button', { class: 'btn btn-quiet', type: 'button', onclick: saveCopy }, T.copySave), h('button', { class: 'btn btn-quiet', type: 'button', onclick: loadCopy }, T.copyLoad))),
     h('section', { class: 'set' }, h('h3', null, T.money), h('div', { class: 'fields' }, num('fee', T.feeEach), st.by === 'car' ? num('fuel', T.fuel) : null, st.by === 'car' ? num('fuelPrice', T.fuelPrice) : null)),
     h('section', { class: 'set' }, h('h3', null, T.helpers), flip('voice', T.voice), flip('light', T.lightOrder), flip('alerts', T.alerts), flip('share', T.shareDoors)),

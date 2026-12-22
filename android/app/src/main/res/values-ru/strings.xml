@@ -15,4 +15,9 @@
     <string name="channel_raid">Воздушная тревога</string>
     <string name="trip_stop">Остановить</string>
     <string name="no_app">На телефоне нет нужного приложения</string>
+    <string name="update_none">Установлена последняя версия</string>
+    <string name="update_store">Приложение обновляет магазин, из которого оно установлено.</string>
+    <string name="update_offline">Нет связи с GitHub. Попробуйте позже.</string>
+    <string name="updated_title">Поріг обновлён до %1$s</string>
+    <string name="updated_text">Нажмите, чтобы вернуться</string>
 </resources>

@@ -149,7 +149,8 @@ class TripService : Service() {
         private const val ID = 1
         private const val TRIP = "trip"
         private const val RAID = "raid"
-        private var running = false
+        internal var running = false
+            private set
 
         fun state(c: Context): JSONObject = try {
             JSONObject(c.getSharedPreferences("trip", Context.MODE_PRIVATE).getString("state", null) ?: "{}")
@@ -194,6 +195,12 @@ class TripService : Service() {
                 .addAction(Notification.Action.Builder(null, s.optString("done", "OK"), press(c, "done")).build())
                 .addAction(Notification.Action.Builder(null, c.getString(R.string.trip_stop), press(c, "stop")).build())
                 .build()
+        }
+
+        fun updated(c: Context) {
+            channels(c)
+            (c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(3, Notification.Builder(c, TRIP).setSmallIcon(R.drawable.ic_trip)
+                .setContentTitle(c.getString(R.string.updated_title, BuildConfig.VERSION_NAME)).setContentText(c.getString(R.string.updated_text)).setAutoCancel(true).setContentIntent(open(c)).build())
         }
 
         fun alert(c: Context, title: String, text: String) {

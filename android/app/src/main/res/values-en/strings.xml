@@ -15,4 +15,9 @@
     <string name="channel_raid">Air raid alert</string>
     <string name="trip_stop">Stop</string>
     <string name="no_app">There is no app for this on the phone</string>
+    <string name="update_none">You have the latest version</string>
+    <string name="update_store">The app is updated by the store it came from.</string>
+    <string name="update_offline">GitHub cannot be reached. Try later.</string>
+    <string name="updated_title">Porih updated to %1$s</string>
+    <string name="updated_text">Tap to go back</string>
 </resources>

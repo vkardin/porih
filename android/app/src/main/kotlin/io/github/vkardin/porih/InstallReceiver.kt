@@ -10,8 +10,18 @@ import android.widget.Toast
 /** The system installer reports here; when it needs the user's confirmation, its screen is opened. */
 class InstallReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            // Updated by hand: the install closed the app, a notification leads back.
+            val p = Updater.prefs(context)
+            val byHand = System.currentTimeMillis() - p.getLong("by_hand_at", 0) < 10 * 60_000L
+            p.edit().remove("by_hand_at").remove("auto_session").remove("auto_failed").apply()
+            if (byHand) TripService.updated(context)
+            return
+        }
+        val session = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -2)
         when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                if (Updater.autoFailed(context, session)) return
                 val confirm = if (Build.VERSION.SDK_INT >= 33) {
                     intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
                 } else {
@@ -22,6 +32,7 @@ class InstallReceiver : BroadcastReceiver() {
             }
             PackageInstaller.STATUS_SUCCESS -> Unit
             else -> {
+                if (Updater.autoFailed(context, session)) return
                 val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "install failed"
                 Toast.makeText(context, context.getString(R.string.update_failed, msg), Toast.LENGTH_LONG).show()
             }

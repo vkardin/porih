@@ -78,6 +78,19 @@ class Bridge(private val activity: MainActivity) {
     fun notify(title: String, text: String) = TripService.alert(activity, title, text)
 
     @JavascriptInterface
+    fun checkUpdate() = activity.runOnUiThread { activity.updater.check(byHand = true) }
+
+    /** Whether new versions install themselves; empty where Android cannot do that. */
+    @JavascriptInterface
+    fun autoUpdate(): String = if (Build.VERSION.SDK_INT < 31) "" else Updater.auto(activity).toString()
+
+    @JavascriptInterface
+    fun setAutoUpdate(on: Boolean) {
+        Updater.prefs(activity).edit().putBoolean("auto", on).apply()
+        Updater.schedule(activity)
+    }
+
+    @JavascriptInterface
     fun openUri(uri: String) = activity.view(uri)
 
     @JavascriptInterface

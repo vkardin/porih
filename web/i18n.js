@@ -175,7 +175,7 @@ Object.assign(uk, {
   sayTurn: { left: 'Ліворуч', right: 'Праворуч', sharpLeft: 'Різко ліворуч', sharpRight: 'Різко праворуч' }, sayIn: (m) => `Через ${m} метрів`, sayLost: 'Немає сигналу GPS. Веду за маршрутом.', sayFound: 'Сигнал GPS повернувся.',
   lostShort: 'Без GPS: приблизне місце', lostText: 'GPS зник. Точка рухається за маршрутом. Натисніть, коли повернете.', passedTurn: 'Я повернув', soonDark: (t) => `Світло вимкнуть о ${t}, поспішіть.`,
   money: 'Гроші', feeEach: 'Оплата за доставку, грн', fuel: 'Пальне, л на 100 км', fuelPrice: 'Ціна пального, грн', helpers: 'Помічники', voice: 'Голосові підказки', lightOrder: 'Порядок з огляду на світло', alerts: 'Повітряна тривога', shareDoors: 'Ділитися доданими під\'їздами',
-  copyTitle: 'Копія даних', copyText: 'Маршрут, історія, коди й під\'їзди в одному файлі: для нового телефона.', copySave: 'Зберегти копію', copyLoad: 'Відновити', copySaved: 'Копію збережено', copyBad: 'Це не копія Порога',
+  copyTitle: 'Копія даних', copyText: 'Маршрут, історія, коди й під\'їзди в одному файлі: для нового телефона.', copySave: 'Зберегти копію', copyLoad: 'Відновити', copySaved: 'Копію збережено', copyBad: 'Це не копія Порога', updates: 'Оновлення', autoUpdate: 'Оновлюватися самому, коли застосунок закритий', checkUpdate: 'Перевірити оновлення',
   fromImage: 'Зі скриншота', readingImage: (p) => `Читаємо зображення… ${p}%`, imageFailed: 'Не вдалося прочитати. Першого разу потрібен інтернет.', speak: 'Сказати адресу',
 });
 Object.assign(en, {
@@ -195,7 +195,7 @@ Object.assign(en, {
   sayTurn: { left: 'Turn left', right: 'Turn right', sharpLeft: 'Sharp left', sharpRight: 'Sharp right' }, sayIn: (m) => `In ${m} metres`, sayLost: 'No GPS signal. Following the route.', sayFound: 'GPS is back.',
   lostShort: 'No GPS: rough position', lostText: 'GPS is gone. The dot follows the route. Tap when you turn.', passedTurn: 'I have turned', soonDark: (t) => `Power goes off at ${t}, hurry.`,
   money: 'Money', feeEach: 'Pay for a delivery, UAH', fuel: 'Fuel, l per 100 km', fuelPrice: 'Fuel price, UAH', helpers: 'Helpers', voice: 'Voice prompts', lightOrder: 'Mind the power in the order', alerts: 'Air raid alerts', shareDoors: 'Share added entrances',
-  copyTitle: 'Copy of the data', copyText: 'The route, history, codes and entrances in one file: for a new phone.', copySave: 'Save a copy', copyLoad: 'Restore', copySaved: 'Copy saved', copyBad: 'This is not a copy of Porih',
+  copyTitle: 'Copy of the data', copyText: 'The route, history, codes and entrances in one file: for a new phone.', copySave: 'Save a copy', copyLoad: 'Restore', copySaved: 'Copy saved', copyBad: 'This is not a copy of Porih', updates: 'Updates', autoUpdate: 'Update by itself while the app is closed', checkUpdate: 'Check for updates',
   fromImage: 'From a screenshot', readingImage: (p) => `Reading the picture… ${p}%`, imageFailed: 'Could not read it. The first time needs the internet.', speak: 'Say the address',
 });
 Object.assign(ru, {
@@ -216,7 +216,7 @@ Object.assign(ru, {
   sayTurn: { left: 'Налево', right: 'Направо', sharpLeft: 'Резко налево', sharpRight: 'Резко направо' }, sayIn: (m) => `Через ${m} метров`, sayLost: 'Нет сигнала GPS. Веду по маршруту.', sayFound: 'Сигнал GPS вернулся.',
   lostShort: 'Без GPS: примерное место', lostText: 'GPS пропал. Точка движется по маршруту. Нажмите, когда повернёте.', passedTurn: 'Я повернул', soonDark: (t) => `Свет выключат в ${t}, поспешите.`,
   money: 'Деньги', feeEach: 'Оплата за доставку, грн', fuel: 'Топливо, л на 100 км', fuelPrice: 'Цена топлива, грн', helpers: 'Помощники', voice: 'Голосовые подсказки', lightOrder: 'Порядок с учётом света', alerts: 'Воздушная тревога', shareDoors: 'Делиться добавленными подъездами',
-  copyTitle: 'Копия данных', copyText: 'Маршрут, история, коды и подъезды в одном файле: для нового телефона.', copySave: 'Сохранить копию', copyLoad: 'Восстановить', copySaved: 'Копия сохранена', copyBad: 'Это не копия Порога',
+  copyTitle: 'Копия данных', copyText: 'Маршрут, история, коды и подъезды в одном файле: для нового телефона.', copySave: 'Сохранить копию', copyLoad: 'Восстановить', copySaved: 'Копия сохранена', copyBad: 'Это не копия Порога', updates: 'Обновления', autoUpdate: 'Обновляться самому, когда приложение закрыто', checkUpdate: 'Проверить обновления',
   fromImage: 'Со скриншота', readingImage: (p) => `Читаем изображение… ${p}%`, imageFailed: 'Не удалось прочитать. В первый раз нужен интернет.', speak: 'Сказать адрес',
 });
 for (const k of ['msgHere', 'msgSoon', 'msgCode', 'msgDark', 'msgLeft', 'msgCall']) en[k] = uk[k]; // customers read Ukrainian

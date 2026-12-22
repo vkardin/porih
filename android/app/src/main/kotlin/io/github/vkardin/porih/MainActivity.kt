@@ -46,7 +46,7 @@ class MainActivity : Activity() {
     private var geoCallback: GeolocationPermissions.Callback? = null
     private var geoOrigin: String? = null
     private var loaded = false
-    private lateinit var updater: Updater
+    internal lateinit var updater: Updater
     internal val voice by lazy { Voice(applicationContext) }
     private val locator by lazy { Locator(this) { l -> fix(l) } }
     private var wantLocation = false
@@ -100,7 +100,7 @@ class MainActivity : Activity() {
             }
         }
         updater = Updater(this)
-        updater.checkInBackground()
+        Updater.schedule(this)
     }
 
     private fun isDark() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
@@ -332,7 +332,7 @@ class MainActivity : Activity() {
         super.onResume()
         web.onResume()
         if (wantLocation) locator.start()
-        if (::updater.isInitialized) updater.onResume()
+        if (::updater.isInitialized) { updater.onResume(); updater.check() }
     }
 
     override fun onPause() {
