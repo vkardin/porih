@@ -9,4 +9,10 @@
     <string name="update_permission">Разрешите Порогу устанавливать обновления, затем нажмите «Обновить» ещё раз.</string>
     <string name="update_failed">Не удалось обновить: %1$s</string>
     <string name="location_needed">Без доступа к геолокации навигация не работает.</string>
+    <string name="widget_next">Следующая точка</string>
+    <string name="widget_go">Ехать</string>
+    <string name="channel_trip">Поездка</string>
+    <string name="channel_raid">Воздушная тревога</string>
+    <string name="trip_stop">Остановить</string>
+    <string name="no_app">На телефоне нет нужного приложения</string>
 </resources>

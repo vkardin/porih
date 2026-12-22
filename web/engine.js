@@ -1,6 +1,8 @@
 // Поріг: the data and the arithmetic behind the courier's day.
 // Buildings, streets and outage schedules come from the open data of «Коли Є»; nothing here needs a server of our own.
 
+import { createStreets, ranges } from './streets.js';
+
 export const DATA_BASE = 'https://vkardin.github.io/koly/v1/';
 
 // ---- time in Kyiv ----
@@ -137,6 +139,12 @@ function takeDetails(text) {
   let rest = text;
   const phone = rest.match(PHONE);
   if (phone) { extras.phone = phone[0].replace(/[^\d+]/g, '').replace(/^\+?3?80/, '+380').replace(/^0/, '+380'); rest = rest.replace(phone[0], ' '); }
+  const due = rest.match(/(?<!\p{L})(?:до|by|не\s+пізніше|не\s+позже)\s*(\d{1,2})[:.](\d{2})(?!\d)/iu);
+  if (due && Number(due[1]) < 24) { extras.due = due[1].padStart(2, '0') + ':' + due[2]; rest = rest.replace(due[0], ' , '); }
+  const sum = rest.match(/(?:(?:сума|сумма|разом|итого|до\s+сплати|к\s+оплате)\s*:?\s*)?(\d{1,6}(?:[.,]\d{1,2})?)\s*(?:грн|₴|uah)\.?/iu);
+  if (sum) { extras.sum = sum[1].replace(',', '.'); rest = rest.replace(sum[0], ' , '); }
+  const pay = rest.match(/(?<!\p{L})(готівк\p{L}*|налич\p{L}*|cash|карт(?:ка|кою|ой|а)|безготівк\p{L}*|терм[іи]нал\p{L}*|оплачено|paid)(?!\p{L})/iu);
+  if (pay) { extras.pay = /^(гот|нал|cash)/i.test(pay[1]) ? 'cash' : /^(опл|paid)/i.test(pay[1]) ? 'paid' : 'card'; rest = rest.replace(pay[0], ' , '); }
   const code = rest.match(CODE);
   if (code) { extras.code = code[1].replace(/\s/g, '').toUpperCase().replace(/K/g, 'К').replace(/V/g, 'В'); rest = rest.replace(code[0], ' , '); }
   const found = [...rest.matchAll(DETAIL_RE)];
@@ -230,6 +238,7 @@ export function createEngine({ base = DATA_BASE, fetchImpl = (u, i) => fetch(u, 
   const housesBase = base + 'houses/';
   const load = storedFetch(fetchImpl);
   const getJson = async (url, keep) => (await load(url, keep)).data;
+  const streets = createStreets(getJson);
 
   // Schedules: refreshed when older than ten minutes.
   let schedules = null, schedulesAt = 0, schedulesLoading = null;
@@ -303,6 +312,32 @@ export function createEngine({ base = DATA_BASE, fetchImpl = (u, i) => fetch(u, 
       }
     }
     return out.sort((a, b) => a.d - b.d);
+  }
+  /** The outline of a building as [[lon, lat]…], closed, or null. */
+  async function outline(hs) {
+    await loadIndex();
+    const u = toUnits(hs.lon, hs.lat), s = hIndex.tileSize, key = Math.floor(u.x / s) + '_' + Math.floor(u.y / s);
+    if (!hIndex.tiles[key]) return null;
+    const t = await loadTile(key), q = hIndex.q;
+    let bi = -1, bd = 6 / 1357;
+    for (let i = 0; i < t.xs.length; i++) { const d = Math.hypot(t.xs[i] - u.x, t.ys[i] - u.y); if (d < bd) { bd = d; bi = i; } }
+    const p = bi >= 0 && t.p && t.p[bi];
+    if (!p) return null;
+    const ring = [];
+    for (let j = 0; j < p.length; j += 2) ring.push(toLonLat(t.xs[bi] + p[j] / q, t.ys[bi] + p[j + 1] / q));
+    return [...ring, ring[0]];
+  }
+  /** What is known of a building beside its address: { doors, levels, total, outline }. `own` are doors people added. */
+  async function building(hs, own = []) {
+    const u = toUnits(hs.lon, hs.lat), r = 0.16, ring = await outline(hs).catch(() => null);
+    const t = await streets.things(u.x - r, u.y - r, u.x + r, u.y + r).catch(() => null);
+    const at = (p) => (ring ? remaining(ring, p).off : meters(hs, p) - 20);
+    const doors = [...own, ...(t ? t.entrances : [])].filter((d) => Math.abs(d.lat - hs.lat) < 0.003 && at(d) < 7);
+    // A door people described replaces the bare one drawn in the same place.
+    const out = doors.filter((d, i) => d.own || !doors.some((o, j) => j !== i && o.own && meters(o, d) < 6)).sort((a, b) => (parseInt(a.ref, 10) || 99) - (parseInt(b.ref, 10) || 99));
+    const b = t && t.blocks.map((x) => ({ x, d: meters(hs, x) })).filter((x) => x.d < 12).sort((p, q) => p.d - q.d)[0];
+    const span = b && ranges(b.x.flats);
+    return { doors: out, levels: b ? b.x.levels : 0, total: span && span.length === 1 && span[0][0] === 1 ? span[0][1] : 0, outline: ring };
   }
   /** The groups of a saved stop as the data has them now (operators renumber them). */
   async function refresh(stop) {
@@ -741,38 +776,48 @@ export function createEngine({ base = DATA_BASE, fetchImpl = (u, i) => fetch(u, 
     const k = legKey(a, b, by);
     const hit = legs.get(k);
     if (hit) return hit;
+    const keep = (leg) => { legs.set(k, leg); if (legs.size > 200) legs.delete(legs.keys().next().value); return leg; };
+    try { const own = await streets.route(a, b, by); if (own) return keep(own); } catch { /* the simpler streets below */ }
     try {
       if (!await prepare([a, b])) return straight(a, b);
       const sa = snap(a), sb = snap(b), r = sa && sb ? ways(sa, [sb], by)[0] : null;
       if (!r) return straight(a, b);
       const out = { m: r.m + (sa.d + sb.d) * M, street: true, coords: [
         [a.lon, a.lat], sa.d * M > 15 ? [...toLonLat(sa.x, sa.y), 1] : toLonLat(sa.x, sa.y), ...r.path.map((n) => (n.adj.length > 2 ? [...toLonLat(n.x, n.y), 1] : toLonLat(n.x, n.y))), toLonLat(sb.x, sb.y), [b.lon, b.lat]] };
-      legs.set(k, out);
-      if (legs.size > 200) legs.delete(legs.keys().next().value);
-      return out;
+      out.turns = turnsOf(out.coords, []);
+      return keep(out);
     } catch {
       return straight(a, b); // no connection yet: not remembered, the next try may do better
     }
   }
-  /** The best order of the stops by the length of the ways along the streets (straight lines where unknown). */
-  async function order(stops, start, by = 'bike') {
-    const pts = start ? [start, ...stops] : stops;
-    let table = null;
+  /** Metres between all the points along the streets (straight lines where nothing is known). */
+  async function table(pts, by) {
+    try { const own = await streets.table(pts, by); if (own) return own; } catch { /* the simpler streets */ }
     try {
       if (await prepare(pts)) {
         const sn = pts.map(snap);
-        table = pts.map((p, i) => {
+        return pts.map((p, i) => {
           const row = sn[i] ? ways(sn[i], sn, by) : [];
-          return pts.map((q, j) => (row[j] ? row[j].m + (sn[i].d + sn[j].d) * M : meters(p, q) * 1.6));
+          return pts.map((q, j) => (i === j ? 0 : row[j] ? row[j].m + (sn[i].d + sn[j].d) * M : meters(p, q) * 1.6));
         });
       }
     } catch { /* offline: straight lines */ }
-    const at = new Map(pts.map((p, i) => [p, i]));
-    return bestOrder(stops, start, table ? (a, b) => table[at.get(a)][at.get(b)] : meters);
+    return pts.map((p) => pts.map((q) => (p === q ? 0 : meters(p, q) * 1.3)));
+  }
+  /**
+   * The best order of the stops: the shortest way that also keeps the deadlines, takes a parcel before
+   * giving it away and, when asked, comes before the power goes off.
+   */
+  async function order(stops, start, { by = 'bike', stopMin = 3, light = false, at = Date.now() } = {}) {
+    const pts = start ? [start, ...stops] : stops, t = await table(pts, by), o = start ? 1 : 0;
+    const D = stops.map((_, i) => stops.map((_, j) => t[i + o][j + o])), S = stops.map((_, i) => (start ? t[0][i + 1] : 0));
+    if (light) try { await loadSchedules(); } catch { /* no schedule, no wish */ }
+    return planOrder(stops, D, S, { fixedFirst: !start, mPerMin: SPEEDS[by] * 1000 / 60, stopMin, at, dark: light ? (s, when) => houseState(s, new Date(when)) === 'off' : null });
   }
 
-  return { loadSchedules, loadIndex, loadStreets, search, geocode, housesNear, refresh, houseState, nextChange, route, order,
-    get schedules() { return schedules; } };
+  return { loadSchedules, loadIndex, loadStreets, search, geocode, housesNear, outline, building, refresh, houseState, nextChange, route, order,
+    streets, houseStateOf: (region, groups, home, when) => houseState({ region, groups, home }, when), loadTile, houseAt, load,
+    get schedules() { return schedules; }, get houses() { return hIndex; } };
 }
 
 // ---- the order of the stops ----
@@ -820,6 +865,51 @@ export function bestOrder(stops, start, dist = meters) {
     }
   }
   return order;
+}
+
+/** Minutes a wish is worth: how much longer a way may be to keep it. */
+const LATE = 6, DARK = 12, URGENT = 1.5;
+/**
+ * The order with the least total of minutes on the way and of broken wishes. A stop may have `due` (time, ms),
+ * `urgent`, `after` (the id of the stop where its parcel is taken). Starts from the shortest order and improves it.
+ */
+export function planOrder(stops, D, S, { fixedFirst = false, mPerMin = 200, stopMin = 3, at = 0, dark = null } = {}) {
+  const n = stops.length, idx = new Map(stops.map((s, i) => [s, i]));
+  const start = fixedFirst ? null : {};
+  const base = bestOrder(stops, start, (a, b) => (a === start ? S[idx.get(b)] : D[idx.get(a)][idx.get(b)]));
+  if (!dark && !stops.some((s) => s.due || s.urgent || s.after)) return base;
+  const from = stops.map((s) => (s.after ? stops.findIndex((x) => x.id === s.after) : -1));
+  const memo = new Map(), isDark = (i, min) => { const k = i * 100000 + Math.floor(min / 5); let v = memo.get(k); if (v == null) { v = dark(stops[i], at + min * 60000) ? 1 : 0; memo.set(k, v); } return v; };
+  const cost = (o) => {
+    let min = 0, extra = 0, prev = -1;
+    const place = new Int16Array(n).fill(-1);
+    for (let k = 0; k < n; k++) {
+      const i = o[k], s = stops[i];
+      min += (prev < 0 ? S[i] : D[prev][i]) / mPerMin;
+      if (from[i] >= 0 && place[from[i]] < 0) extra += 10000;
+      if (s.due) extra += Math.max(0, min - (s.due - at) / 60000) * LATE;
+      if (s.urgent) extra += min * URGENT;
+      if (dark && isDark(i, min)) extra += DARK;
+      place[i] = k; prev = i; min += stopMin;
+    }
+    return min + extra;
+  };
+  let best = base, bc = cost(base);
+  const improve = (o0) => {
+    let o = o0, c = cost(o);
+    for (let better = true, guard = 0; better && guard < 40; guard++) {
+      better = false;
+      const take = (p) => { const x = cost(p); if (x + 0.01 < c) { o = p; c = x; better = true; } };
+      const lo = fixedFirst && !from.some((x) => x >= 0) ? 1 : 0;
+      for (let i = lo; i < n - 1; i++) for (let j = i + 1; j < n; j++) take([...o.slice(0, i), ...o.slice(i, j + 1).reverse(), ...o.slice(j + 1)]);
+      for (let i = lo; i < n; i++) for (let j = lo; j < n; j++) if (i !== j) { const p = [...o]; p.splice(j, 0, p.splice(i, 1)[0]); take(p); }
+    }
+    if (c < bc) { best = o; bc = c; }
+  };
+  improve(base);
+  improve([...base].sort((a, b) => (stops[a].due || Infinity) - (stops[b].due || Infinity) || 0));
+  improve([...base].sort((a, b) => (stops[b].urgent ? 1 : 0) - (stops[a].urgent ? 1 : 0)));
+  return best;
 }
 
 /**
@@ -871,11 +961,37 @@ export function nextTurn(coords) {
 }
 
 /**
+ * The turns of a whole way: [{ at: metres from its start, turn, name }]. `names[i]` is the street that leads to
+ * point i. Two bends within a few steps (crossing a road, a kink in the pavement) count as one, or as none.
+ */
+export function turnsOf(coords, names) {
+  const out = [], marked = coords.some((c) => c[2]);
+  let m = 0;
+  for (let i = 1; i < coords.length - 1; i++) {
+    m += meters(pt(coords[i - 1]), pt(coords[i]));
+    if (marked && !coords[i][2]) continue;
+    const a = along(coords, i, -1, 14), c = along(coords, i, 1, 14), b = coords[i];
+    if (meters(pt(b), pt(c)) < 4 || meters(pt(a), pt(b)) < 3) continue;
+    let d = bearing(pt(b), pt(c)) - bearing(pt(a), pt(b));
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    if (Math.abs(d) < 38) continue;
+    // The name of the street some way after the corner: the first metres are often a nameless crossing.
+    let name = '';
+    for (let j = i + 1, l = 0; j < coords.length && l < 45 && !name; j++) { l += meters(pt(coords[j - 1]), pt(coords[j])); name = (names && names[j]) || ''; }
+    const last = out[out.length - 1];
+    if (last && m - last.end < 16) { last.d += d; last.end = m; last.name = name; } else out.push({ at: m, end: m, d, name });
+  }
+  return out.map((t) => { let d = t.d; if (d > 180) d -= 360; if (d < -180) d += 360; return { ...t, d }; }).filter((t) => Math.abs(t.d) >= 38)
+    .map(({ at, d, name }) => ({ at, name, turn: d > 0 ? (d > 125 ? 'sharpRight' : 'right') : (d < -125 ? 'sharpLeft' : 'left') }));
+}
+
+/**
  * What is left of the way: { ahead: from the nearest point of the way on, coords: the same from the courier's
  * own position, off: metres from the way }.
  */
 export function remaining(coords, pos) {
-  if (coords.length < 2) return { coords: [[pos.lon, pos.lat], ...coords], ahead: coords, off: coords.length ? meters(pos, pt(coords[0])) : 0 };
+  if (coords.length < 2) return { coords: [[pos.lon, pos.lat], ...coords], ahead: coords, off: coords.length ? meters(pos, pt(coords[0])) : 0, done: 0 };
   const kx = Math.cos(pos.lat * Math.PI / 180); // degrees of longitude are shorter than degrees of latitude
   let bi = 0, bd = Infinity, bp = null;
   for (let i = 0; i < coords.length - 1; i++) {
@@ -887,7 +1003,7 @@ export function remaining(coords, pos) {
     if (d < bd - 0.5) { bd = d; bi = i; bp = p; }
   }
   const ahead = [bp, ...coords.slice(bi + 1)];
-  return { coords: [[pos.lon, pos.lat], ...ahead], ahead, off: bd };
+  return { coords: [[pos.lon, pos.lat], ...ahead], ahead, off: bd, done: lengthM([...coords.slice(0, bi + 1), bp]) };
 }
 
 export function lengthM(coords) {

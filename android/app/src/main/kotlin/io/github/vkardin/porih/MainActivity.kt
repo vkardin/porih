@@ -3,13 +3,19 @@ package io.github.vkardin.porih
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
+import android.speech.RecognizerIntent
+import android.util.Base64
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
@@ -23,6 +29,11 @@ import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import android.widget.Toast
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.lang.ref.WeakReference
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.concurrent.thread
 
 /**
  * The whole app is the web interface in assets/web, served from a private https origin so that
@@ -36,12 +47,25 @@ class MainActivity : Activity() {
     private var geoOrigin: String? = null
     private var loaded = false
     private lateinit var updater: Updater
+    internal val voice by lazy { Voice(applicationContext) }
+    private val locator by lazy { Locator(this) { l -> fix(l) } }
+    private var wantLocation = false
+    private var trip = false
+    private var pendingImage: Uri? = null
+    private var pendingPress: String? = null
+    private var asked: Pair<String, Int>? = null // what the page waits for from another screen
+    private var output: Uri? = null
+    private var toSave = ""
     private var backCallback: OnBackInvokedCallback? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        current = WeakReference(this)
         pendingShare = sharedText(intent)
+        pendingImage = sharedImage(intent)
+        pendingPress = intent?.getStringExtra("press")
+        savedInstanceState?.let { asked = it.getString("asked")?.let { id -> id to it.getInt("askedCode") }; output = it.getString("output")?.let(Uri::parse); toSave = it.getString("toSave") ?: "" }
 
         web = WebView(this).apply {
             setBackgroundColor(Color.parseColor(if (isDark()) "#0f141f" else "#eef1f6"))
@@ -51,6 +75,7 @@ class MainActivity : Activity() {
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             settings.mediaPlaybackRequiresUserGesture = true
+            if (Build.VERSION.SDK_INT >= 26) setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false) // the trip goes on behind another app
             addJavascriptInterface(Bridge(this@MainActivity), "PorihApp")
             webViewClient = Client()
             webChromeClient = object : WebChromeClient() {
@@ -121,6 +146,7 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_TRIP) { if (wantLocation) locator.start(); return }
         if (requestCode != REQ_LOCATION) return
         val ok = hasLocation()
         geoCallback?.invoke(geoOrigin, ok, false)
@@ -130,6 +156,8 @@ class MainActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        intent.getStringExtra("press")?.let { if (loaded) press(it) else pendingPress = it }
+        sharedImage(intent)?.let { if (loaded) deliverImage(it) else pendingImage = it }
         val text = sharedText(intent) ?: return
         if (loaded) deliverShare(text) else pendingShare = text
     }
@@ -147,6 +175,123 @@ class MainActivity : Activity() {
     private fun deliverShare(text: String) {
         web.evaluateJavascript("window.porih && window.porih.receiveShare(${JSONObject.quote(text)})", null)
     }
+
+    @Suppress("DEPRECATION")
+    private fun sharedImage(intent: Intent?): Uri? =
+        if (intent?.action == Intent.ACTION_SEND && intent.type?.startsWith("image/") == true) intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri else null
+
+    internal fun js(code: String) = runOnUiThread { if (!isDestroyed) web.evaluateJavascript(code, null) }
+    internal fun press(what: String) = js("window.porih && window.porih.press(${JSONObject.quote(what)})")
+    private fun answer(id: String, value: String?) = js("window.porih && window.porih.answer(${JSONObject.quote(id)},${value != null},${if (value == null) "null" else JSONObject.quote(value)})")
+    private fun fix(l: android.location.Location) =
+        js("window.porih && window.porih.fix(${l.latitude},${l.longitude},${l.accuracy},${if (l.hasSpeed()) l.speed else 0f},${if (l.hasBearing()) l.bearing else -1f})")
+
+    /** The page is up and can take what came before it. */
+    internal fun pageReady() = runOnUiThread {
+        pendingImage?.let { pendingImage = null; deliverImage(it) }
+        pendingPress?.let { pendingPress = null; press(it) }
+    }
+
+    internal fun locate(onTrip: Boolean) = runOnUiThread {
+        wantLocation = true
+        trip = onTrip
+        val need = mutableListOf<String>()
+        if (!hasLocation()) { need += Manifest.permission.ACCESS_FINE_LOCATION; need += Manifest.permission.ACCESS_COARSE_LOCATION }
+        if (onTrip && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) need += Manifest.permission.POST_NOTIFICATIONS
+        if (need.isNotEmpty()) requestPermissions(need.toTypedArray(), REQ_TRIP)
+        locator.start()
+    }
+
+    /** Only the alert feed: it does not let web pages read it, the app may. */
+    internal fun fetch(id: String, url: String) {
+        if (!url.startsWith("https://siren.pp.ua/")) { answer(id, null); return }
+        thread(name = "fetch") {
+            answer(id, try {
+                val c = URL(url).openConnection() as HttpURLConnection
+                c.connectTimeout = 10_000; c.readTimeout = 15_000
+                c.setRequestProperty("User-Agent", "Porih/" + BuildConfig.VERSION_NAME)
+                if (c.responseCode == 200) c.inputStream.use { it.readBytes() }.decodeToString() else null
+            } catch (_: Exception) { null })
+        }
+    }
+
+    private fun askScreen(id: String, code: Int, intent: Intent) = runOnUiThread {
+        asked = id to code
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, code)
+        } catch (_: Exception) {
+            asked = null
+            Toast.makeText(this, R.string.no_app, Toast.LENGTH_LONG).show()
+            answer(id, null)
+        }
+    }
+
+    internal fun photo(id: String, name: String) {
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, name.replace(Regex("[^\\p{L}\\d -]"), "_") + " " + System.currentTimeMillis() + ".jpg")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Porih")
+        }
+        val uri = try { contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) } catch (_: Exception) { null }
+        if (uri == null) { answer(id, null); return }
+        output = uri
+        askScreen(id, REQ_PHOTO, Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, uri).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION))
+    }
+
+    internal fun pickImage(id: String) = askScreen(id, REQ_IMAGE, Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE))
+    internal fun openFile(id: String) = askScreen(id, REQ_OPEN, Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE))
+    internal fun listen(id: String, lang: String) = askScreen(id, REQ_LISTEN, Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, when (lang) { "ru" -> "ru-RU"; "en" -> "en-GB"; else -> "uk-UA" }))
+    internal fun saveFile(id: String, name: String, text: String) {
+        toSave = text
+        askScreen(id, REQ_SAVE, Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, name))
+    }
+
+    @Deprecated("The app has no libraries, the newer way needs one")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        val id = asked?.takeIf { it.second == requestCode }?.first ?: return
+        asked = null
+        val uri = data?.data
+        if (resultCode != RESULT_OK) {
+            if (requestCode == REQ_PHOTO) output?.let { try { contentResolver.delete(it, null, null) } catch (_: Exception) {} }
+            answer(id, null)
+            return
+        }
+        when (requestCode) {
+            REQ_PHOTO -> answer(id, output?.toString())
+            REQ_LISTEN -> answer(id, data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull())
+            REQ_IMAGE -> thread { answer(id, uri?.let(::picture)) }
+            REQ_OPEN -> thread { answer(id, try { uri?.let { u -> contentResolver.openInputStream(u)?.use { it.readBytes().decodeToString() } } } catch (_: Exception) { null }) }
+            REQ_SAVE -> thread { answer(id, try { uri?.let { u -> contentResolver.openOutputStream(u, "wt")?.use { it.write(toSave.toByteArray()) }; "ok" } } catch (_: Exception) { null }) }
+        }
+    }
+
+    private fun deliverImage(uri: Uri) { thread { picture(uri)?.let { js("window.porih && window.porih.image(${JSONObject.quote(it)})") } } }
+
+    /** A picture for the page, not larger than it needs to be read. */
+    private fun picture(uri: Uri): String? = try {
+        val bitmap = if (Build.VERSION.SDK_INT >= 28) {
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(contentResolver, uri)) { d, info, _ ->
+                val k = maxOf(info.size.width, info.size.height) / 2400f
+                if (k > 1) d.setTargetSize((info.size.width / k).toInt(), (info.size.height / k).toInt())
+                d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            MediaStore.Images.Media.getBitmap(contentResolver, uri)
+        }
+        val out = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)
+        "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+    } catch (_: Exception) { null }
+
+    private fun start(intent: Intent) = runOnUiThread { try { startActivity(intent) } catch (_: Exception) { Toast.makeText(this, R.string.no_app, Toast.LENGTH_LONG).show() } }
+    internal fun view(uri: String) { val u = Uri.parse(uri); if (u.scheme == "content") start(Intent(Intent.ACTION_VIEW).setDataAndType(u, "image/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
+    internal fun sms(phone: String, text: String) = start(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(phone))).putExtra("sms_body", text))
+    internal fun share(text: String) = start(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
 
     /** The page answers whether it closed something; when it did not, the app goes to the background. */
     private fun onBack() {
@@ -178,21 +323,30 @@ class MainActivity : Activity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         web.saveState(outState)
+        asked?.let { outState.putString("asked", it.first); outState.putInt("askedCode", it.second) }
+        output?.let { outState.putString("output", it.toString()) }
+        if (toSave.length < 200_000) outState.putString("toSave", toSave)
     }
 
     override fun onResume() {
         super.onResume()
         web.onResume()
+        if (wantLocation) locator.start()
         if (::updater.isInitialized) updater.onResume()
     }
 
     override fun onPause() {
-        web.onPause()
+        // On a trip the page and the position go on; otherwise nothing is spent behind other apps.
+        if (!trip) { web.onPause(); locator.stop() }
         super.onPause()
     }
 
     override fun onDestroy() {
         if (Build.VERSION.SDK_INT >= 33) backCallback?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
+        locator.stop()
+        if (isFinishing) TripService.stop(applicationContext)
+        if (current?.get() === this) current = null
+        voice.close()
         web.destroy()
         super.onDestroy()
     }
@@ -234,6 +388,13 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        internal var current: WeakReference<MainActivity>? = null
+        private const val REQ_TRIP = 8
+        private const val REQ_PHOTO = 11
+        private const val REQ_IMAGE = 12
+        private const val REQ_OPEN = 13
+        private const val REQ_SAVE = 14
+        private const val REQ_LISTEN = 15
         const val HOST = "appassets.androidplatform.net"
         const val ORIGIN = "https://$HOST"
         private const val REQ_LOCATION = 7

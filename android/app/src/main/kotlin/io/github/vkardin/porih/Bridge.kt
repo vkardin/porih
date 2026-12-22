@@ -39,4 +39,50 @@ class Bridge(private val activity: MainActivity) {
         }
         vibrator.vibrate(VibrationEffect.createOneShot(ms.coerceIn(10, 1000).toLong(), VibrationEffect.DEFAULT_AMPLITUDE))
     }
+
+    // What takes time answers through window.porih.answer(id, ok, value).
+    @JavascriptInterface
+    fun get(id: String, url: String) = activity.fetch(id, url)
+
+    @JavascriptInterface
+    fun photo(id: String, name: String) = activity.photo(id, name)
+
+    @JavascriptInterface
+    fun pickImage(id: String) = activity.pickImage(id)
+
+    @JavascriptInterface
+    fun listen(id: String, lang: String) = activity.listen(id, lang)
+
+    @JavascriptInterface
+    fun saveFile(id: String, name: String, text: String) = activity.saveFile(id, name, text)
+
+    @JavascriptInterface
+    fun openFile(id: String) = activity.openFile(id)
+
+    @JavascriptInterface
+    fun ready() = activity.pageReady()
+
+    @JavascriptInterface
+    fun location(trip: Boolean) = activity.locate(trip)
+
+    @JavascriptInterface
+    fun trip(json: String) = activity.runOnUiThread { TripService.update(activity, json) }
+
+    @JavascriptInterface
+    fun speak(text: String, lang: String) = activity.runOnUiThread { activity.voice.say(text, lang) }
+
+    @JavascriptInterface
+    fun hush() = activity.runOnUiThread { activity.voice.hush() }
+
+    @JavascriptInterface
+    fun notify(title: String, text: String) = TripService.alert(activity, title, text)
+
+    @JavascriptInterface
+    fun openUri(uri: String) = activity.view(uri)
+
+    @JavascriptInterface
+    fun sms(phone: String, text: String) = activity.sms(phone, text)
+
+    @JavascriptInterface
+    fun share(text: String) = activity.share(text)
 }

@@ -9,4 +9,10 @@
     <string name="update_permission">Allow Porih to install updates, then tap Update again.</string>
     <string name="update_failed">Update failed: %1$s</string>
     <string name="location_needed">Navigation needs location access.</string>
+    <string name="widget_next">Next stop</string>
+    <string name="widget_go">Go</string>
+    <string name="channel_trip">Trip</string>
+    <string name="channel_raid">Air raid alert</string>
+    <string name="trip_stop">Stop</string>
+    <string name="no_app">There is no app for this on the phone</string>
 </resources>
