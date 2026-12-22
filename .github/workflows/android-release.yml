@@ -48,7 +48,7 @@ jobs:
       - name: Build
         env:
           PORIH_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          PORIH_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          PORIH_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'porih' }}
           PORIH_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew

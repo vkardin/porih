@@ -713,17 +713,27 @@ function locateMe() {
   if (!me) { toast(T.locating); wantMe = true; return; }
   if (mapReady) map.easeTo({ center: [me.lon, me.lat], zoom: Math.max(map.getZoom(), 15.5), padding: { top: 0, bottom: sheet.offsetHeight, left: 0, right: 0 }, duration: 500 });
 }
-let wantMe = false;
+let wantMe = false, lastFix = 0;
+// The phone sometimes stops sending the position without an error (after another app was on top):
+// when nothing comes for a while, ask for it anew.
+setInterval(() => {
+  if (watchId == null || document.hidden || Date.now() - lastFix < (nav.on ? 8000 : 30000)) return;
+  navigator.geolocation.clearWatch(watchId);
+  watchId = null;
+  watch();
+}, 4000);
 function watch() {
   if (watchId != null || !navigator.geolocation) return;
+  lastFix = Date.now();
   watchId = navigator.geolocation.watchPosition(onPosition, (err) => {
     // Refused: forget the watch, so that the next press asks again.
     if (err.code === 1) { navigator.geolocation.clearWatch(watchId); watchId = null; }
     if (nav.on && !me) toast(T.noLocation);
-  }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 });
+  }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 30000 });
 }
 async function onPosition(pos) {
   const c = pos.coords, prev = me, now = Date.now();
+  lastFix = now;
   // A rough fix (cell towers, a cold start) does not replace a fresh good one: it would look like a detour.
   if (prev && c.accuracy > 80 && c.accuracy > prev.acc * 2 && now - prev.at < 20000) return;
   const here = { lon: c.longitude, lat: c.latitude };
