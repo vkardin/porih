@@ -150,7 +150,7 @@ function setupMap() {
     map.addSource('stops', { type: 'geojson', data: empty() });
     map.addSource('me', { type: 'geojson', data: empty() });
     map.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': COLORS.casing, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 4, 17, 11], 'line-opacity': 0.7 } }, before);
-    map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': COLORS.route, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 2, 17, 6], 'line-opacity': 0.55 } }, before);
+    map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': COLORS.route, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 3, 17, 7], 'line-opacity': 0.85 } }, before);
     map.addLayer({ id: 'nav-casing', type: 'line', source: 'nav', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': COLORS.casing, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 6, 17, 15] } });
     map.addLayer({ id: 'nav-line', type: 'line', source: 'nav', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': COLORS.route, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 4, 17, 9] } });
     map.addLayer({
@@ -178,6 +178,7 @@ if (ml) {
 if (map) {
   map.on('styleimagemissing', (e) => { if (!map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });
   let first = true;
+  map.once('load', () => { const c = mapEl.querySelector('.maplibregl-ctrl-attrib'); if (c) { c.classList.remove('maplibregl-compact-show'); c.removeAttribute('open'); } });
   map.on('style.load', () => { setupMap(); if (first) { first = false; fitStops(); } });
   const reload = () => { mapReady = false; map.setStyle(styleUrl(), { diff: false }); };
   scheme.addEventListener('change', reload);
@@ -352,8 +353,8 @@ function render() {
       const sum = [T.stops(active.length), plan.m ? T.km(plan.m) : null, plan.end ? T.finish(clock(plan.end)) : null].filter(Boolean).join(' · ');
       out.push(h('div', { class: 'summary' },
         h('div', null, h('b', null, sum), done ? h('span', null, T.doneCount(done, all.length)) : null),
-        !state.sorted && active.length > 2 ? h('button', { class: 'pill', type: 'button', onclick: optimize }, icon('sort', 20), T.optimizeShort)
-          : nav.on ? h('button', { class: 'pill', type: 'button', onclick: stopNav }, icon('stopNav', 20), T.stop) : null));
+        nav.on ? h('button', { class: 'pill', type: 'button', onclick: stopNav }, icon('stopNav', 20), T.stop)
+          : !state.sorted && active.length > 2 ? h('button', { class: 'pill', type: 'button', onclick: optimize }, icon('sort', 20), T.optimizeShort) : null));
     }
     const list = h('ol', { class: 'list' });
     active.slice(1).forEach((s, i) => list.append(row(s, i + 2)));
