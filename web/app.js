@@ -146,10 +146,11 @@ handle.addEventListener('click', () => { if (!pulled) setTall(!sheet.classList.c
 const ml = window.maplibregl;
 let view = null, map = null;
 const mapOk = () => view && view.ready;
-if (ml) {
+function makeMap() {
+  if (!ml) return;
   try {
     view = createMap(mapEl, ml, { engine, look: state.settings.look, three: state.settings.three, lang: pickLang(state.settings.lang), on: {
-      ready: () => { ownChanged(); drawMap(); fitStops(); },
+      ready: () => { setTimeout(checkMap, 1200); ownChanged(); drawMap(); fitStops(); },
       stop: (id) => { if (!placing) openStop(id); },
       path: (id) => { if (!placing) openPath(id); },
       house: (hs) => { if (!placing) showHouse(hs); },
@@ -160,6 +161,19 @@ if (ml) {
     map = view.map;
   } catch { view = null; /* no WebGL: the list, the turns and the codes still work */ }
 }
+makeMap();
+let anew = 0;
+/** A map that draws nothing is made anew. */
+async function checkMap() {
+  const v = view;
+  if (!mapOk() || document.hidden || !layer.hidden || placing) return;
+  if (await v.seen()) { anew = 0; return; }
+  if (v !== view || anew > 4) return;
+  anew++;
+  console.warn('map: nothing is drawn, made anew');
+  v.destroy(); mapEl.replaceChildren(); makeMap();
+}
+setInterval(checkMap, 12000);
 const empty = () => ({ type: 'FeatureCollection', features: [] });
 
 function fitStops() {
@@ -492,7 +506,7 @@ function panel(title, body, foot, closed) {
   onClose = closed || null;
 }
 // The WebView drops the picture of a map that was covered or in the background and does not ask for a new one.
-const redraw = () => { for (const ms of [0, 120, 500]) setTimeout(() => { if (view) view.map.triggerRepaint(); }, ms); };
+const redraw = () => { for (const ms of [0, 120, 500]) setTimeout(() => { if (view) view.map.triggerRepaint(); }, ms); setTimeout(checkMap, 900); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) redraw(); });
 window.addEventListener('resize', redraw);
 function closePanel() {

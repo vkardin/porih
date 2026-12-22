@@ -71,8 +71,7 @@ for n in range(4):
     if map_seen(): break
     print('the map is not on the screen, start', n, flush=True)
     page(PIXELS)
-    adb('shell', 'am', 'force-stop', PKG); time.sleep(2)
-    adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(12)
+    time.sleep(15) # the app has to notice and make the map anew by itself
 shot('1-empty'); print('map on the screen:', map_seen(), flush=True)
 
 # A list pasted from a delivery chat: two addresses with door details.
@@ -156,7 +155,7 @@ tap_text('Назад'); time.sleep(2)
 # The town on the phone, then no connection at all.
 adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(3)
 tap_text('Вигляд карти'); time.sleep(3)
-tap_text('Додати доріжку'); time.sleep(4)
+page("[...document.querySelectorAll('.panel button')].find((b) => b.textContent.includes('Додати доріжку')).click()"); time.sleep(4)
 tap_text('Точка'); time.sleep(1)
 adb('shell', 'input', 'swipe', str(W // 2), str(H // 3), str(W // 3), str(H // 4), '500'); time.sleep(3)
 tap_text('Точка'); time.sleep(2)

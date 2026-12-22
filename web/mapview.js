@@ -238,6 +238,14 @@ export function createMap(el, ml, { engine, look = 'auto', three = false, lang =
 
   return {
     map, put, refresh, colour, save, meters,
+    /** Whether anything is really drawn: the ground is never see-through. Some phones hand out a dead canvas. */
+    seen: () => new Promise((ok) => {
+      const t = setTimeout(() => ok(true), 4000), c = map.painter && map.painter.context, g = c && c.gl;
+      if (!g) { clearTimeout(t); ok(true); return; }
+      map.once('render', () => { clearTimeout(t); const b = new Uint8Array(4); g.readPixels(g.drawingBufferWidth >> 1, g.drawingBufferHeight >> 1, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b); ok(b[3] > 0); });
+      map.triggerRepaint();
+    }),
+    destroy() { ready = false; wanted++; try { map.remove(); } catch { /* it was dead */ } },
     get ready() { return ready; }, get look() { return look; }, get three() { return three; },
     setLook(l) { look = l; setStyle(); },
     setThree(v) { three = v; map.jumpTo(v ? { pitch: 55, zoom: Math.max(map.getZoom(), 15.5) } : { pitch: 0 }); setStyle(); },
