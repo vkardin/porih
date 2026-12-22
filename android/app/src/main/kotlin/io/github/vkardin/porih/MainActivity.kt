@@ -70,7 +70,7 @@ class MainActivity : Activity() {
 
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) WebView.setWebContentsDebuggingEnabled(true)
         web = WebView(this).apply {
-            setBackgroundColor(Color.parseColor(if (isDark()) "#0f141f" else "#eef1f6"))
+            setBackgroundColor(Color.parseColor(if (isDark()) "#0b1430" else "#e9effc"))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.setGeolocationEnabled(true)

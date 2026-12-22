@@ -245,11 +245,15 @@ function drawMap() {
 
 // ---------------------------------------------------------------- the sheet: next door and the list
 
+/** The address as the plate on the wall: the street, and the number large. */
+const plateOf = (s, tag, attrs, before) => h(tag, { ...attrs, class: 'plate' }, before ? h('span', { class: 'plate-kind' }, before) : null, h('span', { class: 'plate-street' }, s.street || s.number || ''), s.street && s.number ? h('span', { class: 'plate-n' + (String(s.number).length > 4 ? ' is-long' : '') }, String(s.number)) : null);
+/** A code as the keys to press; a long one with words in it stays plain text. */
+const keysOf = (code) => { const c = String(code).trim(); return c.length <= 10 && !/\s/.test(c) ? h('span', { class: 'keys', role: 'img', 'aria-label': c }, [...c].map((x) => h('i', { 'aria-hidden': 'true' }, x))) : h('b', null, c); };
 const powerText = (p) => (T.power[p] || T.power.unknown);
 function doorChips(s, big) {
   const e = s.extras || {};
   const wrap = h('div', { class: big ? 'door door-big' : 'door' });
-  if (e.code) wrap.append(h('span', { class: 'chip chip-code' }, h('small', null, T.codeShort), h('b', null, e.code)));
+  if (e.code) wrap.append(h('span', { class: 'chip chip-code' }, h('small', null, T.codeShort), keysOf(e.code)));
   const g = s.guess || {};
   if (!e.entrance && g.ref && !g.sure && s.id && !s.done) wrap.append(h('button', { class: 'chip chip-guess', type: 'button', 'aria-label': T.entrancePick, onclick: () => pickEntrance(s) }, h('small', null, T.entranceShort), h('b', null, '≈ ' + g.ref), icon('edit', 16)));
   else if (e.entrance || g.ref) wrap.append(h('span', { class: 'chip' }, h('small', null, T.entranceShort), h('b', null, e.entrance || g.ref)));
@@ -282,11 +286,8 @@ function nextCard() {
   const p = planOf(s), power = p ? p.power : 'unknown', here = nav.on && nav.arrived;
   const card = h('article', { class: 'next' + (here ? ' is-here' : ''), 'data-power': power });
   card.append(
-    h('button', { class: 'next-title', type: 'button', 'aria-label': `${addrOf(s)}. ${T.edit}`, onclick: () => openStop(s.id) },
-      h('span', { class: 'eyebrow' }, here ? T.arrived : s.kind === 'pickup' ? T.pickupNext : T.next),
-      h('span', { class: 'next-addr' }, addrOf(s)),
-      h('span', { class: 'meta' }, nextMeta(s, p))),
-    icon('edit', 20));
+    plateOf(s, 'button', { type: 'button', 'aria-label': `${addrOf(s)}. ${T.edit}`, onclick: () => openStop(s.id) }, s.kind === 'pickup' ? T.pickupNext : null),
+    h('div', { class: 'way' }, h('p', { class: 'meta' }, here ? T.arrived : nextMeta(s, p)), h('button', { class: 'icon-btn', type: 'button', 'aria-label': T.edit, onclick: () => openStop(s.id) }, icon('edit', 20))));
   if (nav.on && nav.lost && !here) card.append(h('div', { class: 'lost' }, h('p', null, T.lostText), h('button', { class: 'btn btn-quiet', type: 'button', onclick: passedTurn }, T.passedTurn)));
   const late = p && s.due ? lateBy(s, p.eta) : 0;
   if (s.due || s.urgent || s.kind === 'pickup') card.append(h('div', { class: 'tags' }, s.kind === 'pickup' ? h('span', { class: 'tag' }, T.pickup) : null, s.urgent ? h('span', { class: 'tag tag-hot' }, T.urgent) : null,
@@ -802,7 +803,7 @@ function houseCard() {
   const flat = h('input', { class: 'field-input', inputmode: 'numeric', autocomplete: 'off', placeholder: T.flat, 'aria-label': T.flat, value: focus.flat, oninput: (e) => { focus.flat = e.target.value.trim(); find(); renderDock(); } });
   find();
   return h('article', { class: 'house' },
-    h('div', { class: 'house-top' }, h('h2', null, addrOf(hs)), h('p', { class: 'meta' }, [hs.city, info && info.levels ? T.levels(info.levels) : null, hs.groups && hs.groups.length ? T.group(hs.groups.join(', ')) : null].filter(Boolean).join(' · '))),
+    h('div', { class: 'house-top' }, h('h2', { 'aria-label': addrOf(hs) }, plateOf(hs, 'span')), h('p', { class: 'meta' }, [hs.city, info && info.levels ? T.levels(info.levels) : null, hs.groups && hs.groups.length ? T.group(hs.groups.join(', ')) : null].filter(Boolean).join(' · '))),
     h('p', { class: 'power', 'data-power': now }, h('i', { class: 'dot' }), powerText(now) + (change ? ' ' + T.until(clock(change)) : '')),
     known.code || known.note ? doorChips({ extras: known }) : null,
     h('div', { class: 'flat-row' }, flat, result),

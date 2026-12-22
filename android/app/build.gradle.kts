@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.vkardin.porih"
         minSdk = 26
         targetSdk = 37
-        versionCode = 12
-        versionName = "1.2.0"
+        versionCode = 13
+        versionName = "1.3.0"
     }
 
     // Release signing comes from the environment (CI secrets); without it the

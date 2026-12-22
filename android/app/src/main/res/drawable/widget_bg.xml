@@ -1,1 +1,6 @@
-<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#171e2d" /><corners android:radius="24dp" /></shape>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The house plate: blue enamel with a white line inside the edge. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="#1d4ed0" /><corners android:radius="16dp" /></shape></item>
+    <item android:left="5dp" android:top="5dp" android:right="5dp" android:bottom="5dp"><shape><stroke android:width="2dp" android:color="#ffffff" /><corners android:radius="11dp" /></shape></item>
+</layer-list>
