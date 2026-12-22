@@ -46,7 +46,7 @@ adb('wait-for-device')
 apk = glob.glob(f'{apk_dir}/*.apk')[0]
 adb('install', '-r', '-g', apk, check=True)
 adb('emu', 'geo', 'fix', '33.3800', '47.9125')
-adb('logcat', '-c')
+adb('logcat', '-G', '16M'); adb('logcat', '-c')
 adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(12)
 shot('1-empty')
 
@@ -143,7 +143,7 @@ shot('20-offline-trip')
 adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable')
 
 with open(f'{out}/logcat.txt', 'w', encoding='utf-8') as f:
-    f.write(adb('logcat', '-d', '-t', '3000'))
+    f.write(adb('logcat', '-d', 'chromium:V', 'cr_*:W', 'AndroidRuntime:E', 'ActivityManager:I', 'ActivityTaskManager:I', 'lowmemorykiller:I', 'DEBUG:V', 'Porih:V', '*:S'))
 log = open(f'{out}/logcat.txt', encoding='utf-8').read()
 for l in sorted({x[33:260] for x in log.splitlines() if 'Uncaught' in x or 'AndroidRuntime' in x or ('chromium' in x and 'CONSOLE' in x)})[:25]:
     print('log:', l, flush=True)

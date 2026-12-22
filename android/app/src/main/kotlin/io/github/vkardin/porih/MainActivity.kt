@@ -46,6 +46,7 @@ class MainActivity : Activity() {
     private var geoCallback: GeolocationPermissions.Callback? = null
     private var geoOrigin: String? = null
     private var loaded = false
+    private var gone = false
     internal lateinit var updater: Updater
     internal val voice by lazy { Voice(applicationContext) }
     private val locator by lazy { Locator(this) { l -> fix(l) } }
@@ -180,7 +181,7 @@ class MainActivity : Activity() {
     private fun sharedImage(intent: Intent?): Uri? =
         if (intent?.action == Intent.ACTION_SEND && intent.type?.startsWith("image/") == true) intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri else null
 
-    internal fun js(code: String) = runOnUiThread { if (!isDestroyed) web.evaluateJavascript(code, null) }
+    internal fun js(code: String) = runOnUiThread { if (!isDestroyed && !gone) web.evaluateJavascript(code, null) }
     internal fun press(what: String) = js("window.porih && window.porih.press(${JSONObject.quote(what)})")
     private fun answer(id: String, value: String?) = js("window.porih && window.porih.answer(${JSONObject.quote(id)},${value != null},${if (value == null) "null" else JSONObject.quote(value)})")
     private fun fix(l: android.location.Location) =
@@ -322,7 +323,7 @@ class MainActivity : Activity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        web.saveState(outState)
+        if (!gone) web.saveState(outState)
         asked?.let { outState.putString("asked", it.first); outState.putInt("askedCode", it.second) }
         output?.let { outState.putString("output", it.toString()) }
         if (toSave.length < 200_000) outState.putString("toSave", toSave)
@@ -330,14 +331,14 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        web.onResume()
+        if (!gone) web.onResume()
         if (wantLocation) locator.start()
         if (::updater.isInitialized) { updater.onResume(); updater.check() }
     }
 
     override fun onPause() {
         // On a trip the page and the position go on; otherwise nothing is spent behind other apps.
-        if (!trip) { web.onPause(); locator.stop() }
+        if (!trip && !gone) { web.onPause(); locator.stop() }
         super.onPause()
     }
 
@@ -347,7 +348,7 @@ class MainActivity : Activity() {
         if (isFinishing) TripService.stop(applicationContext)
         if (current?.get() === this) current = null
         voice.close()
-        web.destroy()
+        if (!gone) web.destroy()
         super.onDestroy()
     }
 
@@ -370,6 +371,16 @@ class MainActivity : Activity() {
             } catch (_: Exception) {
                 notFound()
             }
+        }
+
+        /** Android may take the page's process away when memory is short: open the page again, the route is saved. */
+        override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+            android.util.Log.w("Porih", "page process gone, crashed: ${detail.didCrash()}")
+            gone = true
+            (view.parent as? android.view.ViewGroup)?.removeView(view)
+            view.destroy()
+            if (!isFinishing) recreate()
+            return true
         }
 
         private fun notFound() = WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), null)
