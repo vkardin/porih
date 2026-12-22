@@ -160,7 +160,7 @@ class Updater(private val activity: MainActivity) {
         internal fun autoInstall(c: Context) {
             // Silent only if this app installed its current version itself; otherwise the app offers it when opened.
             val own = Build.VERSION.SDK_INT >= 31 && c.packageManager.getInstallSourceInfo(c.packageName).installingPackageName == c.packageName
-            if (!own || !auto(c) || !free() || !c.packageManager.canRequestPackageInstalls()) return
+            if (!silent || !own || !auto(c) || !free() || !c.packageManager.canRequestPackageInstalls()) return
             val feed = latest(c) ?: return
             if (prefs(c).getInt("auto_failed", 0) == feed.getInt("versionCode")) return
             val file = download(c, feed)
@@ -179,11 +179,15 @@ class Updater(private val activity: MainActivity) {
 
         private const val JOB = 1
 
+        /** MIUI and HyperOS abort a session that asks to install without the user; there the installer's window is always shown. */
+        private val silent = Build.VERSION.SDK_INT >= 31 &&
+            listOf(Build.MANUFACTURER, Build.BRAND).none { it.lowercase() in setOf("xiaomi", "redmi", "poco") }
+
         private fun commit(context: Context, apk: File, background: Boolean) {
             val installer = context.packageManager.packageInstaller
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
                 setAppPackageName(context.packageName)
-                if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(if (silent) PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED else PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
             }
             val id = installer.createSession(params)
             // Written down before the commit: the install ends this process.
