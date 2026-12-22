@@ -52,60 +52,184 @@ export const SPEEDS = { walk: 4.5, bike: 13, car: 22 };
 
 // ---- addresses written by people and other apps ----
 
-const KIND = /^(вулиця|вул|провулок|пров|проспект|просп|пр-т|пр|бульвар|бул|б-р|площа|пл|узвіз|шосе|тупик|проїзд|набережна|улица|ул|переулок|пер|проезд|м|г|с|смт|місто|город|село|street|st|avenue|ave|україна|украина|ukraine|область|обл)\.?$/;
-export const words = (text) => text.toLowerCase().replace(/[’ʼ`]/g, "'").replace(/ё/g, 'е').split(/[\s,.()"«»;:]+/).filter((w) => w && !KIND.test(w));
-const compactNum = (n) => String(n).toLowerCase().replace(/[\s\-.]/g, '');
-
-// Russian spellings people type for Ukrainian street names: map the common letters so "Шевченко" finds "Шевченка".
-const RU_UK = [[/ы/g, 'и'], [/э/g, 'е'], [/ъ/g, "'"]];
-const fold = (w) => RU_UK.reduce((s, [a, b]) => s.replace(a, b), w).replace(/[іиїй]/g, 'и').replace(/[еєё]/g, 'е').replace(/'/g, '');
-
-const EXTRA = [
-  ['entrance', /(?:під['’ʼ]?їзд|подъезд|п-д|под\.|під\.|entrance)\s*№?\s*(\d+)/i],
-  ['floor', /(?:поверх|этаж|пов\.|эт\.|floor)\s*№?\s*(\d+)/i],
-  ['floor', /(\d+)\s*(?:поверх|этаж|пов\.|эт\.)/i],
-  ['flat', /(?:кв(?:артира)?|apt|flat)\.?\s*№?\s*(\d+[\p{L}]?)/iu],
-  ['code', /(?:код(?:\s+домофон[ау])?|домофон|code)\s*[:#№]?\s*([\d#*кК]{2,10})/i],
+// Kinds of streets as people shorten them, in Ukrainian and Russian.
+const TYPES = [
+  ['street', /^(вулиця|вулиці|вул|улица|улицы|ул|street|st)$/], ['lane', /^(провулок|пров|переулок|пер|lane)$/],
+  ['avenue', /^(проспект|просп|пр-т|пр-кт|пр|avenue|ave)$/], ['boulevard', /^(бульвар|бул|б-р)$/], ['square', /^(площа|площадь|пл|майдан)$/],
+  ['drive', /^(проїзд|проезд)$/], ['highway', /^(шосе|шоссе)$/], ['descent', /^(узвіз|спуск)$/], ['embankment', /^(набережна|набережная|наб)$/],
+  ['deadend', /^(тупик|туп)$/], ['estate', /^(мікрорайон|микрорайон|мкрн|мкр-н|мкр|м-н|мікр|микр|житломасив|жилмассив|ж\/м|жм)$/],
 ];
+const typeOf = (w) => { const t = TYPES.find(([, re]) => re.test(w)); return t ? t[0] : null; };
+const PLACE = /^(м|г|с|смт|пгт|місто|город|село|селище|city|town)$/;
+const tokens = (text) => text.toLowerCase().replace(/[’ʼ`‘]/g, "'").split(/[\s,.()"«»“”;:]+/).filter(Boolean);
+/** The words that name a street or a town, without "вул.", "м." and the like. */
+export const words = (text) => tokens(text).filter((w) => !typeOf(w) && !PLACE.test(w));
+/** The kind of street in a name: the first kind word that is not the name itself ("Січеславська Набережна"). */
+const kindIn = (text) => { for (const w of tokens(text)) { const t = typeOf(w); if (t) return t; } return null; };
+
+const LATIN = { a: 'а', b: 'в', v: 'в', c: 'с', e: 'е', k: 'к', g: 'г' };
+/** "50 - А" and "50а" are one number; "12-3" stays apart from "123". */
+export const compactNum = (n) => String(n).toLowerCase().replace(/корп(ус)?\.?|кор\.?/g, 'к').replace(/(\d)\s*[-–]\s*(?=\d)/g, '$1/')
+  .replace(/[\s\-–.]/g, '').replace(/[abvcekg]/g, (c) => LATIN[c]);
+
+// Letters that differ between Ukrainian and Russian spelling become one, doubled letters single.
+const FOLD = { і: 'и', ї: 'и', ы: 'и', й: 'и', є: 'е', э: 'е', ё: 'е', ґ: 'г', ъ: '', ь: '', "'": '' };
+export const fold = (w) => w.toLowerCase().replace(/[’ʼ`‘]/g, "'").replace(/[іїыйєэёґъь']/g, (c) => FOLD[c]).replace(/(\p{L})\1/gu, '$1');
+// Russian words people type for Ukrainian names that share no spelling.
+const RU = new Map(Object.entries({
+  победы: 'перемоги', независимости: 'незалежності', освобождения: 'визволення', строителей: 'будівельників', железнодорожная: 'залізнична',
+  южная: 'південна', северная: 'північна', восточная: 'східна', западная: 'західна', больничная: 'лікарняна', солнечная: 'сонячна', солнечный: 'сонячний',
+  цветочная: 'квіткова', рабочая: 'робітнича', октябрьская: 'жовтнева', лесная: 'лісова', марта: 'березня', мая: 'травня', февраля: 'лютого',
+  января: 'січня', августа: 'серпня', сентября: 'вересня', ноября: 'листопада', единства: 'єдності', учителей: 'вчителів', главная: 'головна',
+  победа: 'перемога', надежды: 'надії', тихая: 'тиха', труда: 'праці', учительская: 'вчительська', владимира: 'володимира', николая: 'миколи',
+  александра: 'олександра', алексея: 'олексія', елены: 'олени', дмитрия: 'дмитра', сергея: 'сергія', леси: 'лесі', братьев: 'братів', воинов: 'воїнів',
+  защитников: 'захисників', сечевых: 'січових', стрельцов: 'стрільців', металлургов: 'металургів', горняков: 'гірників', горняцкий: 'гірницький',
+  рог: 'ріг', киев: 'київ', львов: 'львів', харьков: 'харків', николаев: 'миколаїв', днепр: 'дніпро', ровно: 'рівне', винница: 'вінниця',
+  чернигов: 'чернігів', запорожье: 'запоріжжя', черновцы: 'чернівці', черкассы: 'черкаси', одесса: 'одеса', тернополь: 'тернопіль', сумы: 'суми',
+  юбилейный: 'ювілейний', юбилейная: 'ювілейна', каменское: "кам'янське", никополь: 'нікополь', кривой: 'кривий',
+}).map(([k, v]) => [fold(k), fold(v)]));
+const query = (w) => { const f = fold(w).replace(/^(\d+)-лети[яюе]$/, '$1-ричя'); return RU.get(f) || f; };
+// Case endings that differ between the two languages.
+const stem = (w) => w.replace(/(ов|ев|ив)$/, 'ив').replace(/ая$/, 'а').replace(/яя$/, 'я').replace(/ое$/, 'е');
+
+function edits(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    let low = i;
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      low = Math.min(low, row[j]);
+    }
+    if (low > max) return max + 1;
+    prev = row;
+  }
+  return prev[b.length];
+}
+/** How far a typed word is from a word of the name: 0 the same, up to 2, or Infinity when it is another word. */
+function wordCost(w, x, typos) {
+  if (w === x) return 0;
+  if (/^\d/.test(w) || /^\d/.test(x)) return parseInt(w, 10) === parseInt(x, 10) && /^\d+(-?\p{L}{1,3})?$/u.test(w) ? 0.1 : Infinity;
+  const a = stem(w), b = stem(x);
+  if (a === b) return 0.1;
+  if (a.length >= 4 && a.length === b.length && a.slice(0, -1) === b.slice(0, -1)) return 0.3;
+  if (w.length >= 3 && x.startsWith(w)) return 0.5;
+  if (!typos) return Infinity;
+  const max = a.length >= 8 ? 2 : a.length >= 5 ? 1 : 0;
+  if (!max) return Infinity;
+  const d = edits(a, b, max);
+  return d <= max ? 0.6 + 0.4 * d : Infinity;
+}
+
+const PHONE = /(?:\+?\s?3?8[\s(-]*)?\(?0\d{2}\)?[\s-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}(?!\d)/;
+const CODE = /(?:код(?:\s+(?:домофон\p{L}*|двер\p{L}*|на\s+двер\p{L}*|під['’ʼ]?їзд\p{L}*|подъезд\p{L}*))?|домофон\p{L}*|(?<!\p{L})code)\s*[:#№=–-]?\s*([кkвv]?[\d*][\d*#]*(?:\s?[кkвv]\s?[\d*#]+)*#?)(?!\p{L})/iu;
+const DETAIL = [
+  ['entrance', "під['’ʼ`]?їзд\\p{L}*|под[ъь'’]?езд\\p{L}*|парадн\\p{L}*|п-д|entrance|під\\.|под\\."],
+  ['floor', 'поверх\\p{L}*|этаж\\p{L}*|floor|пов\\.?|эт\\.?'],
+  ['flat', 'квартир\\p{L}*|кв\\.?|офіс\\p{L}*|офис\\p{L}*|оф\\.?|apt\\.?|flat'],
+];
+const DETAIL_RE = new RegExp(`(?<!\\p{L})(?:${DETAIL.map(([k, re]) => `(?<${k}>${re})`).join('|')})(?!\\p{L})`, 'giu');
+
+/** "під'їзд 3, кв 45" as well as "3 подъезд 5 этаж 12 кв": takes the details out of the text. */
+function takeDetails(text) {
+  const extras = {};
+  let rest = text;
+  const phone = rest.match(PHONE);
+  if (phone) { extras.phone = phone[0].replace(/[^\d+]/g, '').replace(/^\+?3?80/, '+380').replace(/^0/, '+380'); rest = rest.replace(phone[0], ' '); }
+  const code = rest.match(CODE);
+  if (code) { extras.code = code[1].replace(/\s/g, '').toUpperCase().replace(/K/g, 'К').replace(/V/g, 'В'); rest = rest.replace(code[0], ' , '); }
+  const found = [...rest.matchAll(DETAIL_RE)];
+  if (found.length) {
+    const after = (m) => rest.slice(m.index + m[0].length).match(/^\s*[:№#-]?\s*(\d+\p{L}?)(?![\p{L}\d])/u);
+    const before = (m) => rest.slice(0, m.index).match(/(\d+\p{L}?)(?:-?(?:й|ий|ый|ой|го))?\s*$/u);
+    // The last word with nothing after it means the numbers come first.
+    const numbersFirst = !after(found[found.length - 1]) && !!before(found[found.length - 1]);
+    const cuts = [];
+    for (const m of found) {
+      const key = Object.keys(m.groups).find((k) => m.groups[k]);
+      const hit = numbersFirst ? before(m) : after(m);
+      if (!hit) { cuts.push([m.index, m.index + m[0].length]); continue; }
+      if (!extras[key]) extras[key] = hit[1];
+      cuts.push(numbersFirst ? [m.index - hit[0].length, m.index + m[0].length] : [m.index, m.index + m[0].length + hit[0].length]);
+    }
+    for (const [i, j] of cuts.sort((x, y) => y[0] - x[0])) rest = rest.slice(0, Math.max(0, i)) + ' , ' + rest.slice(j);
+  }
+  return { rest, extras };
+}
+
+const NUMBER = /(?<=^|[\s,.№])(\d{1,4}(?:\s*[/\-–]\s*\d{1,4}\p{L}?|\s?-?\p{L}(?!\p{L})(?:\s*\/\s*\d+)?|)(?:\s*(?:корпус|корп\.?|к\.?)\s*\d+)?)(?![\d:]|\p{L}|[.,]\d)/gu;
+const NOT_STREET = /^(замовлення|заказ|order|сума|сумма|оплата|разом|итого|total|чек|час|время|тел|телефон|phone|грн|uah|доставка|сплати|оплатить|буд|будинок|дом|house|д|б|номер|до|к|о|об|на|від|від|от)$/;
+const nameWords = (text) => words(text).filter((w) => !NOT_STREET.test(w) && /\p{L}{2}/u.test(w));
 
 /**
  * One line of text into what to search for and the details around it.
- * "вул. Миру 50, під'їзд 3, кв 45, поверх 7, код 45#" -> { name: "Миру", number: "50", extras: { entrance: "3", flat: "45", floor: "7", code: "45#" } }
+ * "вул. Миру 50, під'їзд 3, кв 45, код 45#" -> { name: "вул. Миру", number: "50", tail: "", extras: { entrance: "3", flat: "45", code: "45#" } }
  */
 export function parseLine(line) {
-  let rest = line.replace(/https?:\/\/\S+/g, ' ').trim()
-    // List numbering and labels before the address: "1.", "2)", "Замовлення 12:", "Order #5 -".
+  const point = line.match(/(4[4-9]|5[0-2])\.(\d{3,})\s*(?:,|%2C)\s*\+?(2[2-9]|3\d|40)\.(\d{3,})/i);
+  const text = line.replace(/https?:\/\/\S+/g, ' ').trim()
+    // List numbering and order labels before the address: "1.", "2)", "Замовлення 12:", "Order #5 -".
     .replace(/^\s*\d{1,3}\s*[.)]\s+/u, '')
-    .replace(/^[^:\n]{0,40}?\d[^:\n]{0,10}:\s*/u, '')
-    .replace(/^(?:м\.|г\.)\s*[^,]+,\s*/u, '');
-  const extras = {};
-  for (const [key, re] of EXTRA) {
-    const m = rest.match(re);
-    if (m && !extras[key]) { extras[key] = m[1]; rest = rest.replace(m[0], ' '); }
-  }
-  // A name and the house number after it: "Миру 50", "Миру, 50-А", "Миру, буд. 50/2".
-  const m = rest.match(/^(.*?)[\s,]+(?:буд(?:инок)?\.?|д(?:ом)?\.?|№)?\s*(\d+[\p{L}]?(?:\s*[/\-]\s*\d*[\p{L}\d]*)?)(?=[\s,.;]|$)/u);
-  const name = (m ? m[1] : rest).replace(/[\s,]+$/, '').trim();
-  const number = m ? m[2].replace(/\s+/g, '') : '';
-  return { name, number, extras, raw: line.trim() };
+    .replace(/^(?:замовлення|заказ|order|адреса?|address|доставка|куди|куда|№|#)[^:\n]{0,24}:\s*/iu, '');
+  const { rest, extras } = takeDetails(text);
+  const clean = rest.split(',').map((x) => x.trim())
+    .filter((x) => x && !/^\d{5}$/.test(x) && !/(?<!\p{L})(область|обл\.?|район|р-н|україна|украина|ukraine)(?!\p{L})/iu.test(x)).join(', ')
+    .replace(/(?<!\p{L})(?:будинок|буд\.?|дом|house|д\.)\s*(?=\d)/giu, '');
+  const hits = [...clean.matchAll(NUMBER)].filter((m) => nameWords(clean.slice(0, m.index)).length
+    && !/^\s*(?:грн|uah|₴|хв|мин|год|шт|кг)/iu.test(clean.slice(m.index + m[0].length))
+    && !/[-–](?:й|ї|я|го|ий|а|ша|га|та)$/iu.test(m[1]) | /^,|^$/.test(clean.slice(m.index + m[0].length).trim()));
+  // "вул. 8 Березня 3": a number with a word right after it belongs to the name when another one follows.
+  const m = hits.find((x, i) => i === hits.length - 1 || !/^\s+\p{L}{3}/u.test(clean.slice(x.index + x[0].length)));
+  const name = (m ? clean.slice(0, m.index) : clean).replace(/[\s,]+$/, '').replace(/^[\s,]+/, '');
+  const tail = m ? clean.slice(m.index + m[0].length).replace(/^[\s,.]+/, '').trim() : '';
+  const out = { name, number: m ? m[1].replace(/\s+/g, '') : '', tail, extras, raw: line.trim() };
+  if (point) out.point = { lat: Number(point[1] + '.' + point[2]), lon: Number(point[3] + '.' + point[4]) };
+  return out;
 }
 
-/** A pasted list or a shared message into address lines (one address per line or per ';'). */
+/** A pasted list or a shared message into address lines; details on the lines below an address join it. */
 export function splitAddresses(text) {
-  // A word of three letters and a house number after it; not a phone, not "#1234".
-  const looks = /\p{L}{3,}\.?[\s,]+(?:(?:буд|д|будинок|дом)\.?\s*)?\d{1,4}(?:\s*[\p{L}](?!\p{L}))?(?:\s*[/\-]\s*[\p{L}\d]+)?(?![\d])/u;
-  return text.split(/\r?\n|;/).map((s) => s.trim()).filter((s) => s && looks.test(s));
+  const out = [];
+  for (const line of text.split(/\r?\n|;/).map((x) => x.trim()).filter(Boolean)) {
+    const p = parseLine(line);
+    if (p.point || (p.number && nameWords(p.name).some((w) => w.length >= 3))) out.push(line);
+    else if (out.length && Object.keys(p.extras).length) out[out.length - 1] += ', ' + line;
+  }
+  return out;
 }
 
 // ---- the engine: loads what it needs, finds addresses, routes, tells the power ----
 
+/** JSON that also opens without a connection: what was loaded once stays on the phone. */
+function storedFetch(fetchImpl) {
+  const store = typeof caches !== 'undefined' ? caches.open('porih-data-v1').catch(() => null) : null;
+  const net = async (url, ms) => {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), ms);
+    try {
+      const r = await fetchImpl(url, { signal: stop.signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
+      const body = await r.text();
+      const data = JSON.parse(body);
+      if (store) store.then((c) => c && c.put(url, new Response(body, { headers: { 'content-type': 'application/json', 'x-at': String(Date.now()) } }))).catch(() => {});
+      return data;
+    } finally { clearTimeout(timer); }
+  };
+  /** `keep`: how long the stored copy is good without asking the network, ms. */
+  return async (url, keep = 0) => {
+    const c = store && await store;
+    const hit = c && await c.match(url).catch(() => null);
+    const fromStore = async () => ({ data: await hit.json(), at: Number(hit.headers.get('x-at')) || 0 });
+    if (hit && Date.now() - Number(hit.headers.get('x-at')) < keep) return fromStore();
+    try { return { data: await net(url, hit ? 8000 : 40000), at: Date.now() }; } catch (e) { if (hit) return fromStore(); throw e; }
+  };
+}
+const HOUR = 3600000;
+
 export function createEngine({ base = DATA_BASE, fetchImpl = (u, i) => fetch(u, i) } = {}) {
   const housesBase = base + 'houses/';
-  const getJson = async (url, init) => {
-    const r = await fetchImpl(url, init);
-    if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
-    return r.json();
-  };
+  const load = storedFetch(fetchImpl);
+  const getJson = async (url, keep) => (await load(url, keep)).data;
 
   // Schedules: refreshed when older than ten minutes.
   let schedules = null, schedulesAt = 0, schedulesLoading = null;
@@ -113,15 +237,15 @@ export function createEngine({ base = DATA_BASE, fetchImpl = (u, i) => fetch(u, 
     if (!force && schedules && Date.now() - schedulesAt < 10 * 60000) return schedules;
     if (!schedulesLoading) {
       schedulesLoading = (async () => {
-        const index = await getJson(base + 'index.json', { cache: 'no-cache' });
+        const index = await getJson(base + 'index.json');
         const files = {};
         await Promise.all(index.regions.map(async (e) => {
-          try { files[e.id] = await getJson(base + `regions/${e.id}.json`, { cache: 'no-cache' }); } catch { /* that region stays unknown */ }
+          try { files[e.id] = await getJson(base + `regions/${e.id}.json`); } catch { /* that region stays unknown */ }
         }));
         schedules = { index, files };
         schedulesAt = Date.now();
         return schedules;
-      })().finally(() => { schedulesLoading = null; });
+      })().catch((e) => { if (schedules) return schedules; throw e; }).finally(() => { schedulesLoading = null; });
     }
     return schedulesLoading;
   }
@@ -129,7 +253,7 @@ export function createEngine({ base = DATA_BASE, fetchImpl = (u, i) => fetch(u, 
   let hIndex = null, hIndexLoading = null;
   function loadIndex() {
     if (!hIndexLoading) {
-      hIndexLoading = getJson(housesBase + 'index.json', { cache: 'no-cache' }).then((j) => { hIndex = j; return j; })
+      hIndexLoading = getJson(housesBase + 'index.json', HOUR).then((j) => { hIndex = j; return j; })
         .catch((e) => { hIndexLoading = null; throw e; });
     }
     return hIndexLoading;
@@ -148,372 +272,551 @@ export function createEngine({ base = DATA_BASE, fetchImpl = (u, i) => fetch(u, 
     await loadIndex();
     let t = tiles.get(key);
     if (!t) {
-      t = getJson(housesBase + key + '.json').then(unpack).catch((e) => { tiles.delete(key); throw e; });
+      t = getJson(housesBase + key + '.json', 24 * HOUR).then(unpack).catch((e) => { tiles.delete(key); throw e; });
       tiles.set(key, t);
     }
     return t;
   }
+  // The data leaves the town empty for Kyiv, which is a region of its own.
+  const cityName = (city, region) => city || (region === 'kyiv-city' ? 'Київ' : '');
   function houseAt(t, i) {
     const gi = t.g[i];
     const set = gi >= 0 ? t.groups[gi] : null;
     const [lon, lat] = toLonLat(t.xs[i], t.ys[i]);
-    return { lon, lat, city: t.cities[t.c[i]], street: t.streets[t.s[i]], number: t.n[i],
-      region: set ? t.regions[set[0]] : null, groups: set ? set.slice(1) : [], est: !!(t.est && t.est.has(i)) };
+    const home = t.in && t.in.length ? t.in[t.ri ? t.ri[i] : 0] : null;
+    return { lon, lat, city: cityName(t.cities[t.c[i]], home), street: t.streets[t.s[i]], number: t.n[i],
+      region: set ? t.regions[set[0]] : null, groups: set ? set.slice(1) : [], est: !!(t.est && t.est.has(i)), home };
   }
-  /** Buildings of the tile at a point, nearest first (for "what is here" and for the GPS position). */
+  /** Buildings around a point, nearest first (a long press on the map, a shared pin). */
   async function housesNear(lon, lat, radius = 60) {
     await loadIndex();
-    const u = toUnits(lon, lat), key = Math.floor(u.x / hIndex.tileSize) + '_' + Math.floor(u.y / hIndex.tileSize);
-    if (!hIndex.tiles[key]) return [];
-    const t = await loadTile(key);
+    const u = toUnits(lon, lat), size = hIndex.tileSize, r = radius / 1357, keys = new Set();
+    for (const dx of [-r, r]) for (const dy of [-r, r]) keys.add(Math.floor((u.x + dx) / size) + '_' + Math.floor((u.y + dy) / size));
     const out = [];
-    for (let i = 0; i < t.xs.length; i++) {
-      const hs = houseAt(t, i);
-      const d = meters({ lon, lat }, hs);
-      if (d <= radius) out.push({ ...hs, d });
+    for (const key of keys) {
+      if (!hIndex.tiles[key]) continue;
+      const t = await loadTile(key);
+      for (let i = 0; i < t.xs.length; i++) {
+        if (Math.abs(t.xs[i] - u.x) > r * 1.2 || Math.abs(t.ys[i] - u.y) > r * 1.2) continue;
+        const hs = houseAt(t, i), d = meters({ lon, lat }, hs);
+        if (d <= radius) out.push({ ...hs, d });
+      }
     }
     return out.sort((a, b) => a.d - b.d);
   }
+  /** The groups of a saved stop as the data has them now (operators renumber them). */
+  async function refresh(stop) {
+    const [same] = await housesNear(stop.lon, stop.lat, 5);
+    if (!same) return false;
+    const changed = stop.region !== same.region || String(stop.groups) !== String(same.groups) || stop.home !== same.home;
+    Object.assign(stop, { region: same.region, groups: same.groups, est: same.est, home: same.home });
+    return changed;
+  }
 
   // Streets of every town, for the search.
-  let streetIndex = null, streetLoading = null;
+  let streetIndex = null, streetLoading = null, townKeys = null;
+  const townKey = (text) => words(text).map(query).join(' ');
   function loadStreets() {
     if (!streetLoading) {
-      streetLoading = getJson(housesBase + 'streets.json').then((j) => {
-        streetIndex = j.items.map(([ri, city, street, keys]) => ({
-          region: j.regions[ri], city, street, keys,
-          hay: words(street + ' ' + city).map(fold).join(' '),
-          cityKey: fold(words(city).join(' ')),
-        }));
+      streetLoading = Promise.all([getJson(housesBase + 'streets.json', 24 * HOUR), loadIndex()]).then(([j]) => {
+        streetIndex = j.items.map(([ri, city, street, keys]) => {
+          const name = cityName(city, j.regions[ri]);
+          return { region: j.regions[ri], city: name, own: city, street, keys, sw: words(street).map(fold), type: kindIn(street), town: townKey(name) };
+        });
+        townKeys = new Map();
+        for (const s of streetIndex) if (s.town) { const t = townKeys.get(s.town) || { n: 0 }; t.n++; townKeys.set(s.town, t); }
+        for (const [city, region, lon, lat, n] of hIndex.towns || []) {
+          const t = townKeys.get(townKey(cityName(city, region)));
+          if (t && !(t.houses > n)) Object.assign(t, { lon, lat, houses: n });
+        }
         return streetIndex;
       }).catch((e) => { streetLoading = null; throw e; });
     }
     return streetLoading;
   }
 
-  /** Streets matching the words: the courier's own town first, or, without one, the nearest to `near`. */
-  async function findStreets(name, city, near) {
-    const ws = words(name).map(fold).filter((w) => !/^\d+$/.test(w));
-    if (!ws.length || ws.join('').length < 3) return [];
-    await loadStreets();
-    const cityKey = city ? fold(words(city).join(' ')) : '';
-    const hits = streetIndex.filter((s) => ws.every((w) => s.hay.includes(w)));
-    // Whole-word matches before part-of-word ones, the chosen town before others.
-    let away = () => 0;
-    if (!cityKey && near) {
-      await loadIndex();
-      const u = toUnits(near.lon, near.lat), tx = u.x / hIndex.tileSize, ty = u.y / hIndex.tileSize;
-      away = (s) => Math.min(...s.keys.map((k) => { const [x, y] = k.split('_').map(Number); return Math.hypot(x + 0.5 - tx, y + 0.5 - ty); }));
+  /** Takes a town out of the words of an address: "Кривий Ріг, Миру" -> { name: "Миру", town: "кривии риг" }. */
+  function splitTown(p, wanted) {
+    let town = '', name = p.name;
+    const known = (text, marked) => {
+      const k = townKey(text), t = k && townKeys.get(k);
+      return t && (marked || k === wanted || t.houses >= 1500) ? k : '';
+    };
+    const marked = (x) => /^(?:м|г|с|смт|пгт|місто|город|село|селище)(?:\.|\s)/iu.test(x.trim());
+    for (const part of p.tail.split(',')) { if (!town && part.trim()) town = known(part, marked(part)); }
+    const parts = name.split(',').map((x) => x.trim()).filter(Boolean);
+    if (parts.length > 1) {
+      const keep = parts.filter((x, i) => {
+        const k = parts.length > 1 && (i < parts.length - 1 || marked(x)) ? known(x, marked(x)) : '';
+        if (k) town = k;
+        return !k;
+      });
+      if (keep.length) name = keep.join(' ');
     }
-    const score = (s) => (cityKey && s.cityKey === cityKey ? 0 : 10) + (ws.every((w) => s.hay.split(' ').includes(w)) ? 0 : 1) + Math.min(away(s), 1e6) / 1e3;
-    return hits.sort((a, b) => score(a) - score(b)).slice(0, 12);
+    // No comma: "Кривий Ріг Миру 50", "м. Дніпро вул. Робоча 5".
+    const ws = name.split(/\s+/);
+    for (let n = Math.min(3, ws.length - 1); n > 0 && !town; n--) {
+      const head = ws.slice(0, n).join(' ');
+      const k = kindIn(head) ? '' : known(head, marked(head));
+      if (k && words(ws.slice(n).join(' ')).length) { town = k; name = ws.slice(n).join(' '); }
+    }
+    return { name, town };
   }
 
-  /** The building with this number on this street, or null. */
+  const FAR = 30 / 11; // tiles (about 11 km each) that still count as "around here"
+  /** Streets that fit the words, best first. `cost` below 1 is a sure match, `local` is the wanted town. */
+  function matchStreets(name, wanted, near) {
+    const ws = words(name).map(query);
+    if (!ws.length || ws.join('').length < 3 || !ws.some((w) => /\p{L}{2}/u.test(w))) return [];
+    const type = kindIn(name);
+    const centre = near || (wanted && townKeys.get(wanted) && townKeys.get(wanted).lon ? townKeys.get(wanted) : null);
+    let tx = 0, ty = 0;
+    if (centre) { const u = toUnits(centre.lon, centre.lat); tx = u.x / hIndex.tileSize; ty = u.y / hIndex.tileSize; }
+    const away = (s) => (centre ? Math.min(...s.keys.map((k) => { const [x, y] = k.split('_').map(Number); return Math.hypot(x + 0.5 - tx, y + 0.5 - ty); })) : 0);
+    const order = (a, b) => (b.local - a.local) || (b.around - a.around) || (a.cost + Math.min(a.d, 9) / 9 - b.cost - Math.min(b.d, 9) / 9) || b.s.keys.length - a.s.keys.length;
+    let exact = [];
+    for (const typos of [false, true]) {
+      const out = [];
+      for (const s of streetIndex) {
+        const local = !!wanted && s.town === wanted;
+        let cost = 0;
+        for (const w of ws) {
+          let c = Infinity;
+          for (const x of s.sw) c = Math.min(c, wordCost(w, x, typos));
+          cost += c;
+          if (cost === Infinity) break;
+        }
+        if (cost === Infinity) continue;
+        cost += Math.max(0, s.sw.length - ws.length) * 0.35 + (type && s.type && type !== s.type ? 0.6 : 0);
+        const d = away(s);
+        if (typos && !local && d > FAR) continue;
+        out.push({ s, cost, local, d, around: local || (!!centre && d <= FAR) });
+      }
+      out.sort(order);
+      // A typo in the courier's own town is likelier than the exact name in another one.
+      if (out.length && (wanted ? out[0].local : out[0].around || !centre)) return out;
+      if (!typos) exact = out;
+      else return exact.length && (exact[0].around || !(out.length && out[0].around)) ? exact : out;
+    }
+    return [];
+  }
+
+  /**
+   * The building with this number on this street. When the base does not have it: the place of the same
+   * number with or without a letter, else of the nearest number, with `by` telling which building that is.
+   */
   async function houseOn(street, number) {
-    const loaded = await Promise.all(street.keys.map((k) => loadTile(k).catch(() => null)));
-    const want = compactNum(number);
-    let partial = null;
+    const loaded = await Promise.all(street.keys.map((k) => loadTile(k)));
+    const want = compactNum(number), bare = (want.match(/^\d+/) || [''])[0], num = parseInt(bare, 10);
+    let close = null, rank = 20;
     for (const t of loaded) {
-      if (!t) continue;
+      const si = t.streets.indexOf(street.street);
+      if (si < 0) continue;
       for (let i = 0; i < t.xs.length; i++) {
-        if (t.streets[t.s[i]] !== street.street || t.cities[t.c[i]] !== street.city) continue;
+        if (t.s[i] !== si || t.cities[t.c[i]] !== street.own) continue;
         const n = compactNum(t.n[i]);
         if (n === want) return houseAt(t, i);
-        // "50" also finds "50-А" when there is no plain 50.
-        if (!partial && want && n.startsWith(want) && !/\d/.test(n.slice(want.length, want.length + 1))) partial = houseAt(t, i);
+        const v = parseInt(n, 10), same = v === num;
+        const r = same ? (n === bare ? 0 : n.startsWith(want) ? 1 : 2) : (v - num) % 2 === 0 && Math.abs(v - num) <= 8 ? 2 + Math.abs(v - num) : 99;
+        if (r < rank) { rank = r; close = { ...houseAt(t, i), number, by: t.n[i], approx: true }; }
       }
     }
-    return partial;
+    return close;
+  }
+
+  async function lookFor(line, city, near) {
+    const p = parseLine(line);
+    await loadStreets();
+    const mine = townKey(city || '');
+    const { name, town } = splitTown(p, mine);
+    const wanted = town || mine;
+    // The courier's own position matters only in the town the address is in.
+    const list = matchStreets(name || (p.number ? '' : line), wanted, town && town !== mine ? null : near);
+    return { p, wanted, list };
   }
 
   /** Address suggestions for the search field: streets, with the building when the number is typed. */
-  async function search(query, city, near) {
-    const { name, number } = parseLine(query);
-    const streets = await findStreets(name || query, city, near);
-    if (!number) return streets.map((s) => ({ street: s.street, city: s.city, region: s.region, house: null, ref: s }));
-    const out = [];
-    for (const s of streets.slice(0, 6)) {
-      const house = await houseOn(s, number);
-      out.push({ street: s.street, city: s.city, region: s.region, number, house, ref: s });
-    }
-    return out.sort((a, b) => (a.house ? 0 : 1) - (b.house ? 0 : 1));
+  async function search(text, city, near) {
+    const { p, list } = await lookFor(text, city, near);
+    const best = list.slice(0, p.number ? 8 : 12);
+    const out = await Promise.all(best.map(async ({ s, local, around }) => ({
+      street: s.street, city: s.city, region: s.region, number: p.number, extras: p.extras, local, around, ref: s,
+      house: p.number ? await houseOn(s, p.number).catch(() => null) : null,
+    })));
+    if (!p.number) return out;
+    const rank = (x) => (x.house ? (x.house.approx ? 1 : 0) : 2) + (x.around ? 0 : 3);
+    const ranked = out.map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([x]) => x);
+    // Found around here: other towns only get in the way.
+    return ranked.some((x) => x.around && x.house) ? ranked.filter((x) => x.around) : ranked;
   }
 
-  /** One address line (typed, pasted or shared) to a building and its details, or { house: null } when not found. */
   /**
-   * A typed or shared line to a building. With a city, the first match there wins; without one,
-   * the match nearest to `near` (the courier), when that is known.
+   * One typed, pasted or shared line to a building and its details. It is looked for in the town named
+   * in the line, else in `city`, else around `near`. A building in another part of the country is never
+   * taken for it: then `house` is null and `elsewhere` says where such an address exists.
    */
   async function geocode(line, city, near) {
-    const p = parseLine(line);
-    if (!p.number) return { ...p, house: null };
-    let best = null, bestD = Infinity, tried = 0;
-    for (const s of await findStreets(p.name, city, near)) {
-      const house = await houseOn(s, p.number);
-      if (!house) continue;
-      if (city || !near) return { ...p, house };
-      const d = meters(near, house);
-      if (d < bestD) { best = house; bestD = d; }
-      if (++tried >= 8) break;
+    const { p, wanted, list } = await lookFor(line, city, near);
+    if (p.point) {
+      const [hs] = await housesNear(p.point.lon, p.point.lat, 80);
+      if (hs) return { ...p, house: hs };
+      return { ...p, house: { ...p.point, city: '', street: p.name || `${p.point.lat.toFixed(5)}, ${p.point.lon.toFixed(5)}`, number: p.number, region: null, groups: [], home: null } };
     }
-    return { ...p, house: best };
+    if (!p.number) return { ...p, house: null };
+    const flatForm = p.number.match(/^(\d+)[-–](\d+)$/); // "50-45" is often building 50, flat 45
+    const fits = list.filter((x) => (wanted || near ? x.around : true));
+    // Streets much worse than the best one are other streets, even when the number exists there.
+    const streets = fits.filter((x) => x.local === fits[0].local && x.cost <= fits[0].cost + 0.75).slice(0, 8);
+    let close = null;
+    for (const { s } of streets) {
+      const house = await houseOn(s, p.number);
+      if (house && !house.approx) return { ...p, house };
+      if (flatForm) {
+        const h2 = await houseOn(s, flatForm[1]);
+        if (h2 && !h2.approx) return { ...p, number: flatForm[1], extras: { flat: flatForm[2], ...p.extras }, house: h2 };
+      }
+      close = close || house;
+    }
+    if (close) return { ...p, house: close };
+    const other = list.find((x) => !x.around);
+    return { ...p, house: null, elsewhere: other ? other.s.city : '', street: fits.length ? fits[0].s.street : '' };
   }
 
   // ---- the power at a building at a moment ----
 
-  function houseState(hs, when) {
-    if (!schedules) return 'unknown';
-    const f = schedules.files[hs.region];
-    if (!f || !hs.groups || !hs.groups.length) return 'unknown';
-    if (f.status === 'no_schedules') return 'on';
-    const k = kyivNow(when);
-    const day = (f.days || []).find((d) => d.date === k.date);
+  function groupsState(file, groups, now) {
+    if (!file) return 'unknown';
+    // Emergency outages replace the schedule: then nobody knows, and it is not "power on".
+    if (file.emergency && file.emergency.active) return 'unknown';
+    if (file.status === 'no_schedules') return 'on';
+    const day = (file.days || []).find((d) => d.date === now.date);
     if (!day) return 'unknown';
+    const known = groups.filter((g) => Array.isArray(day.groups[g])); // a renumbered group is not "power on" either
+    if (!known.length) return 'unknown';
     let worst = 'on';
-    for (const g of hs.groups) {
-      const v = stateAt(day.groups[g], k.minute);
+    for (const g of known) {
+      const v = stateAt(day.groups[g], now.minute);
       if (v === 'off') return 'off';
       if (v === 'maybe') worst = 'maybe';
     }
     return worst;
   }
-  /** When the power at the building next changes after `from`, or null when not within the published days. */
+  /** The state every group of the region shares ("nobody is off now"), or 'unknown' when they differ. */
+  function commonState(region, now) {
+    const files = schedules.files, main = files[region];
+    if (!main) return 'unknown';
+    let all = null;
+    for (const f of [main, ...schedules.index.regions.filter((e) => e.area === region).map((e) => files[e.id])]) {
+      if (!f || f.status === 'stale') return 'unknown';
+      const day = (f.days || []).find((d) => d.date === now.date);
+      if (!day) return 'unknown';
+      for (const g of Object.keys(day.groups)) {
+        const v = groupsState(f, [g], now);
+        if ((v !== 'on' && v !== 'off') || (all && v !== all)) return 'unknown';
+        all = v;
+      }
+    }
+    return all || 'unknown';
+  }
+  /** 'on' | 'off' | 'maybe' | 'unknown' at a building at a moment. */
+  function houseState(hs, when) {
+    if (!schedules) return 'unknown';
+    const now = kyivNow(when);
+    return hs.groups && hs.groups.length ? groupsState(schedules.files[hs.region], hs.groups, now) : hs.home ? commonState(hs.home, now) : 'unknown';
+  }
+  /** When the power at the building next changes after `from`, or null when that is not published. */
   function nextChange(hs, from) {
-    const f = schedules && schedules.files[hs.region];
+    const f = schedules && hs.groups && hs.groups.length && schedules.files[hs.region];
     const s0 = houseState(hs, from);
     if (!f || s0 === 'unknown') return null;
     const k = kyivNow(from);
     const midnight = from.getTime() - k.minute * 60000 - (from.getSeconds() * 1000 + from.getMilliseconds());
-    const edges = [];
+    const edges = new Set();
     for (const d of f.days || []) {
       const off = Math.round((Date.parse(d.date) - Date.parse(k.date)) / DAY_MS);
       if (off < 0 || off > 2) continue;
-      edges.push(midnight + (off + 1) * DAY_MS);
-      for (const g of hs.groups) for (const i of d.groups[g] || []) edges.push(midnight + off * DAY_MS + toMin(i.from) * 60000, midnight + off * DAY_MS + toMin(i.to) * 60000);
+      edges.add(midnight + (off + 1) * DAY_MS);
+      for (const g of hs.groups) for (const i of d.groups[g] || []) { edges.add(midnight + off * DAY_MS + toMin(i.from) * 60000); edges.add(midnight + off * DAY_MS + toMin(i.to) * 60000); }
     }
-    for (const t of [...new Set(edges)].filter((t) => t > from.getTime()).sort((a, b) => a - b)) {
+    for (const t of [...edges].filter((t) => t > from.getTime()).sort((a, b) => a - b)) {
       const s = houseState(hs, new Date(t + 1000));
-      if (s !== s0) return s === 'unknown' && s0 !== 'off' ? null : new Date(t);
+      if (s !== s0) return s === 'unknown' ? null : new Date(t);
     }
     return null;
   }
 
   // ---- along the streets: a small router over the streets that come with the building tiles ----
 
-  const graph = { nodes: new Map(), tiles: new Set(), lines: new Set() };
-  const segs = [];
-  let lineSeq = 0;
-  const QRD = () => (hIndex && hIndex.qRoads) || 256;
-  const um = (a, b) => { // metres between two nodes in map units
-    const lat = LAT0 - (a.y + b.y) / 2 / K;
-    const mx = 111320 * Math.cos(lat * Math.PI / 180) / (COS * K), my = 111320 / K;
-    return Math.hypot((a.x - b.x) * mx, (a.y - b.y) * my);
-  };
+  const M = 1357; // metres in a map unit, near enough everywhere in the country
+  const lines = new Map(); // every street once, though it comes with each tile it crosses
+  const roadTiles = new Set();
+  let graph = null;
   function addRoads(t) {
-    if (graph.tiles.has(t.key) || !t.roads) return false;
-    graph.tiles.add(t.key);
-    const q = QRD(), ox = t.tile[0] * hIndex.tileSize * q, oy = t.tile[1] * hIndex.tileSize * q;
-    const node = (qx, qy) => {
-      const k = (ox + qx) + ',' + (oy + qy);
-      let n = graph.nodes.get(k);
-      if (!n) { n = { k, x: (ox + qx) / q, y: (oy + qy) / q, adj: [] }; graph.nodes.set(k, n); }
+    if (roadTiles.has(t.key) || !t.roads) return;
+    roadTiles.add(t.key);
+    const q = hIndex.qRoads || 256, ox = t.tile[0] * hIndex.tileSize * q, oy = t.tile[1] * hIndex.tileSize * q;
+    for (const r of t.roads) {
+      let x = ox + r[1], y = oy + r[2];
+      const pts = [[x / q, y / q]];
+      for (let i = 3; i + 1 < r.length; i += 2) { x += r[i]; y += r[i + 1]; pts.push([x / q, y / q]); }
+      const key = pts[0] + ':' + pts[pts.length - 1] + ':' + pts.length;
+      if (!lines.has(key)) { lines.set(key, { cls: r[0], pts }); graph = null; }
+    }
+  }
+  /**
+   * The published streets are simplified, so a crossing is rarely a shared point. Streets are cut where they
+   * cross, and an end that stops at another street (within 10 m) is tied to the nearest point of it.
+   */
+  function buildGraph() {
+    const nodes = [], byKey = new Map(), segs = [], uses = [];
+    const node = (x, y, k) => {
+      let n = k && byKey.get(k);
+      if (!n) { n = { i: nodes.length, x, y, adj: [] }; nodes.push(n); uses.push(new Set()); if (k) byKey.set(k, n); }
       return n;
     };
-    for (const r of t.roads) {
-      const sig = (ox + r[1]) + ',' + (oy + r[2]) + ':' + r.length;
-      if (graph.lines.has(sig)) continue; // the same street comes with every tile it crosses
-      graph.lines.add(sig);
-      const line = ++lineSeq;
-      let qx = r[1], qy = r[2], prev = node(qx, qy);
-      for (let i = 3; i + 1 < r.length; i += 2) {
-        qx += r[i]; qy += r[i + 1];
-        const n = node(qx, qy);
-        if (n !== prev && !prev.adj.some((e) => e.n === n)) {
-          const d = um(prev, n);
-          prev.adj.push({ n, d }); n.adj.push({ n: prev, d });
-          segs.push([prev, n, line]);
-        }
+    const ends = [];
+    let li = 0;
+    for (const { cls, pts } of lines.values()) {
+      li++;
+      let prev = null;
+      pts.forEach(([x, y], i) => {
+        const n = node(x, y, x + ',' + y);
+        uses[n.i].add(li);
+        if (i === 0 || i === pts.length - 1) ends.push([n, li]);
+        if (prev && prev !== n) segs.push({ a: prev, b: n, li, cls, cuts: [] });
         prev = n;
-      }
+      });
     }
-    return true;
-  }
-  const link = (a, b) => { if (a !== b && !a.adj.some((e) => e.n === b)) { const d = um(a, b); a.adj.push({ n: b, d }); b.adj.push({ n: a, d }); } };
-  // Streets are stored one by one and simplified, so a crossing is often not a shared point:
-  // join pieces of different streets where they cross or nearly touch.
-  let joinedUpTo = 0;
-  function joinStreets() {
-    const cell = 40 / 1357, grid = new Map();
-    segs.forEach((sg, i) => {
-      const [a, b] = sg;
-      for (let cx = Math.floor(Math.min(a.x, b.x) / cell); cx <= Math.floor(Math.max(a.x, b.x) / cell); cx++) {
-        for (let cy = Math.floor(Math.min(a.y, b.y) / cell); cy <= Math.floor(Math.max(a.y, b.y) / cell); cy++) {
-          const k = cx + ',' + cy; (grid.get(k) || grid.set(k, []).get(k)).push(i);
-        }
+    const CELL = 0.06;
+    const cellsOf = (x0, y0, x1, y1, fn) => {
+      for (let cx = Math.floor(Math.min(x0, x1) / CELL); cx <= Math.floor(Math.max(x0, x1) / CELL); cx++) {
+        for (let cy = Math.floor(Math.min(y0, y1) / CELL); cy <= Math.floor(Math.max(y0, y1) / CELL); cy++) fn(cx * 100003 + cy, cx, cy);
       }
-    });
-    const tol = 12 / 1357;
-    const close = (p, a, b) => {
-      const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy;
-      const u = l ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)) : 0;
-      const x = a.x + u * dx, y = a.y + u * dy;
-      return { x, y, d: Math.hypot(p.x - x, p.y - y) };
     };
-    const done = new Set();
-    for (const list of grid.values()) {
-      for (let i = 0; i < list.length; i++) {
-        for (let j = i + 1; j < list.length; j++) {
-          if (list[i] < joinedUpTo && list[j] < joinedUpTo) continue; // both already joined before
-          const s1 = segs[list[i]], s2 = segs[list[j]];
-          if (s1[2] === s2[2]) continue;
-          const key = list[i] < list[j] ? list[i] + ':' + list[j] : list[j] + ':' + list[i];
-          if (done.has(key)) continue;
-          done.add(key);
-          const [a, b] = s1, [c, d] = s2;
-          const den = (b.x - a.x) * (d.y - c.y) - (b.y - a.y) * (d.x - c.x);
-          if (den) {
-            const t = ((c.x - a.x) * (d.y - c.y) - (c.y - a.y) * (d.x - c.x)) / den;
-            const u = ((c.x - a.x) * (b.y - a.y) - (c.y - a.y) * (b.x - a.x)) / den;
-            if (t > 0 && t < 1 && u > 0 && u < 1) {
-              const jn = { k: 'j' + key, x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y), adj: [] };
-              graph.nodes.set(jn.k, jn);
-              for (const e of [a, b, c, d]) link(jn, e);
-              continue;
-            }
-          }
-          for (const [p, x, y] of [[a, c, d], [b, c, d], [c, a, b], [d, a, b]]) {
-            const cp = close(p, x, y);
-            if (cp.d < tol) {
-              if (Math.hypot(cp.x - x.x, cp.y - x.y) < tol / 2) link(p, x);
-              else if (Math.hypot(cp.x - y.x, cp.y - y.y) < tol / 2) link(p, y);
-              else { link(p, x); link(p, y); }
-            }
-          }
-        }
+    const grid = new Map();
+    const put = (g, k, v) => { const l = g.get(k); if (l) l.push(v); else g.set(k, [v]); };
+    for (const sg of segs) cellsOf(sg.a.x, sg.a.y, sg.b.x, sg.b.y, (k) => put(grid, k, sg));
+    for (const [k, list] of grid) {
+      for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+        const s1 = list[i], s2 = list[j];
+        if (s1.li === s2.li || s1.a === s2.a || s1.a === s2.b || s1.b === s2.a || s1.b === s2.b) continue;
+        const dx = s1.b.x - s1.a.x, dy = s1.b.y - s1.a.y, ex = s2.b.x - s2.a.x, ey = s2.b.y - s2.a.y, den = dx * ey - dy * ex;
+        if (!den) continue;
+        const t = ((s2.a.x - s1.a.x) * ey - (s2.a.y - s1.a.y) * ex) / den, u = ((s2.a.x - s1.a.x) * dy - (s2.a.y - s1.a.y) * dx) / den;
+        if (t <= 0 || t >= 1 || u <= 0 || u >= 1) continue;
+        const x = s1.a.x + t * dx, y = s1.a.y + t * dy;
+        if (Math.floor(x / CELL) * 100003 + Math.floor(y / CELL) !== k) continue; // counted in the cell it lies in
+        const n = node(x, y);
+        s1.cuts.push([t, n]); s2.cuts.push([u, n]);
       }
     }
-    joinedUpTo = segs.length;
-  }
-  function nearestNode(p) {
-    let best = null, bd = 300;
-    for (const n of graph.nodes.values()) {
-      if (Math.abs(n.x - p.x) > 0.25 || Math.abs(n.y - p.y) > 0.25) continue;
-      const d = um(n, p);
-      if (d < bd) { bd = d; best = n; }
+    const near = (g, x, y, r, skip) => {
+      let best = null, bd = r;
+      cellsOf(x - r, y - r, x + r, y + r, (k) => {
+        for (const sg of g.get(k) || []) {
+          if (skip && skip(sg)) continue;
+          const dx = sg.b.x - sg.a.x, dy = sg.b.y - sg.a.y, l = dx * dx + dy * dy;
+          const t = l ? Math.max(0, Math.min(1, ((x - sg.a.x) * dx + (y - sg.a.y) * dy) / l)) : 0;
+          const px = sg.a.x + t * dx, py = sg.a.y + t * dy, d = Math.hypot(x - px, y - py);
+          if (d < bd) { bd = d; best = { sg, t, x: px, y: py, d }; }
+        }
+      });
+      return best;
+    };
+    const link = (a, b, cls) => {
+      if (a === b || a.adj.some((e) => e.n === b)) return;
+      const d = Math.hypot(a.x - b.x, a.y - b.y) * M;
+      a.adj.push({ n: b, d, cls }); b.adj.push({ n: a, d, cls });
+    };
+    const ties = [];
+    for (const [n, l] of ends) {
+      if (uses[n.i].size > 1) continue; // already at a crossing
+      const hit = near(grid, n.x, n.y, 10 / M, (sg) => sg.li === l);
+      if (!hit) continue;
+      const at = hit.t < 0.001 ? hit.sg.a : hit.t > 0.999 ? hit.sg.b : node(hit.x, hit.y);
+      if (at !== hit.sg.a && at !== hit.sg.b) hit.sg.cuts.push([hit.t, at]);
+      ties.push([n, at, hit.sg.cls]);
     }
-    return best ? { n: best, d: bd } : null;
+    const pieces = [];
+    for (const sg of segs) {
+      let prev = sg.a;
+      for (const [, n] of [...sg.cuts.sort((p, q) => p[0] - q[0]), [1, sg.b]]) { link(prev, n, sg.cls); if (prev !== n) pieces.push({ a: prev, b: n, cls: sg.cls }); prev = n; }
+    }
+    for (const [a, b, cls] of ties) link(a, b, cls);
+    // Parts that are cut off from the rest (a yard, a street over the edge) are told apart.
+    const sizes = [];
+    for (const n of nodes) {
+      if (n.part != null) continue;
+      const id = sizes.length, stack = [n];
+      let size = 0;
+      n.part = id;
+      while (stack.length) { const c = stack.pop(); size++; for (const e of c.adj) if (e.n.part == null) { e.n.part = id; stack.push(e.n); } }
+      sizes.push(size);
+    }
+    const pg = new Map();
+    for (const sg of pieces) cellsOf(sg.a.x, sg.a.y, sg.b.x, sg.b.y, (k) => put(pg, k, sg));
+    return { nodes, sizes, near: (p, r, part) => near(pg, p.x, p.y, r, part == null ? null : (sg) => sg.a.part !== part) };
   }
-  function astar(a, b) {
-    const open = [[0, a]], g = new Map([[a, 0]]), from = new Map(), done = new Set();
-    let steps = 0;
-    while (open.length && steps++ < 400000) {
-      const top = open[0], last = open.pop();
-      if (open.length) {
-        open[0] = last;
+  /** The place on the streets nearest to a point, in the main part of the network. */
+  function snap(p) {
+    const u = toUnits(p.lon, p.lat);
+    const first = graph.near(u, 350 / M);
+    if (!first) return null;
+    const main = graph.sizes.indexOf(Math.max(...graph.sizes));
+    return first.sg.a.part === main ? first : graph.near(u, Math.min(500 / M, first.d + 250 / M), main) || first;
+  }
+  // Drivers do better on the bigger streets.
+  const WEIGHT = { car: [1, 0.75, 0.85, 1] };
+  /** Shortest ways from one place on the streets to several: [{ m, path }] or null for each. */
+  function ways(from, targets, by) {
+    const w = WEIGHT[by] || [1, 1, 1, 1];
+    const cost = new Float64Array(graph.nodes.length).fill(Infinity), metres = new Float64Array(graph.nodes.length), back = new Array(graph.nodes.length);
+    const heap = [];
+    const push = (c, n) => {
+      heap.push([c, n]);
+      for (let i = heap.length - 1; i > 0;) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; }
+    };
+    const pop = () => {
+      const top = heap[0], last = heap.pop();
+      if (heap.length) {
+        heap[0] = last;
         for (let i = 0; ;) {
           const l = 2 * i + 1, r = l + 1;
           let m = i;
-          if (l < open.length && open[l][0] < open[m][0]) m = l;
-          if (r < open.length && open[r][0] < open[m][0]) m = r;
+          if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+          if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
           if (m === i) break;
-          [open[i], open[m]] = [open[m], open[i]]; i = m;
+          [heap[i], heap[m]] = [heap[m], heap[i]]; i = m;
         }
       }
-      const cur = top[1];
-      if (cur === b) break;
-      if (done.has(cur)) continue;
-      done.add(cur);
-      const gc = g.get(cur);
-      for (const e of cur.adj) {
-        const ng = gc + e.d;
-        if (ng < (g.get(e.n) ?? Infinity)) {
-          g.set(e.n, ng); from.set(e.n, cur);
-          open.push([ng + um(e.n, b), e.n]);
-          for (let i = open.length - 1; i > 0;) { const p = (i - 1) >> 1; if (open[p][0] <= open[i][0]) break; [open[p], open[i]] = [open[i], open[p]]; i = p; }
-        }
+      return top;
+    };
+    const toEnd = (s, n) => Math.hypot(s.x - n.x, s.y - n.y) * M;
+    for (const n of [from.sg.a, from.sg.b]) { const d = toEnd(from, n), c = d * w[from.sg.cls]; if (c < cost[n.i]) { cost[n.i] = c; metres[n.i] = d; push(c, n); } }
+    const need = new Set(targets.filter(Boolean).flatMap((t) => [t.sg.a.i, t.sg.b.i]));
+    const done = new Uint8Array(graph.nodes.length);
+    while (heap.length && need.size) {
+      const [c, n] = pop();
+      if (done[n.i]) continue;
+      done[n.i] = 1; need.delete(n.i);
+      for (const e of n.adj) {
+        const nc = c + e.d * w[e.cls];
+        if (nc < cost[e.n.i]) { cost[e.n.i] = nc; metres[e.n.i] = metres[n.i] + e.d; back[e.n.i] = n; push(nc, e.n); }
       }
     }
-    if (!g.has(b) || (a !== b && !from.has(b))) return null;
-    const path = [b];
-    for (let n = b; from.has(n);) { n = from.get(n); path.push(n); }
-    return { m: g.get(b), path: path.reverse() };
+    return targets.map((t) => {
+      if (!t) return null;
+      if (t.sg === from.sg) return { m: toEnd(from, t), path: [] };
+      const [ca, cb] = [t.sg.a, t.sg.b].map((n) => cost[n.i] + toEnd(t, n) * w[t.sg.cls]);
+      const end = ca <= cb ? t.sg.a : t.sg.b;
+      if (cost[end.i] === Infinity) return null;
+      const path = [];
+      for (let n = end; n; n = back[n.i]) path.push(n);
+      return { m: metres[end.i] + toEnd(t, end), path: path.reverse() };
+    });
+  }
+  /** Loads the streets around the points; false when they are too far apart or not known there. */
+  async function prepare(points) {
+    await loadIndex();
+    const us = points.map((p) => toUnits(p.lon, p.lat)), size = hIndex.tileSize, mg = 0.8;
+    const xs = us.map((u) => u.x), ys = us.map((u) => u.y), keys = [];
+    for (let tx = Math.floor((Math.min(...xs) - mg) / size); tx <= Math.floor((Math.max(...xs) + mg) / size); tx++) {
+      for (let ty = Math.floor((Math.min(...ys) - mg) / size); ty <= Math.floor((Math.max(...ys) + mg) / size); ty++) if (hIndex.tiles[tx + '_' + ty]) keys.push(tx + '_' + ty);
+    }
+    if (!keys.length || keys.length > 24) return false;
+    for (const t of await Promise.all(keys.map((k) => loadTile(k).catch(() => null)))) if (t) addRoads(t);
+    if (!lines.size) return false;
+    if (!graph) graph = buildGraph();
+    return true;
   }
 
   const legs = new Map();
-  const legKey = (a, b) => `${a.lon.toFixed(5)},${a.lat.toFixed(5)}>${b.lon.toFixed(5)},${b.lat.toFixed(5)}`;
+  const legKey = (a, b, by) => `${by}:${a.lon.toFixed(5)},${a.lat.toFixed(5)}>${b.lon.toFixed(5)},${b.lat.toFixed(5)}`;
+  const straight = (a, b) => ({ m: meters(a, b) * 1.3, coords: [[a.lon, a.lat], [b.lon, b.lat]], street: false });
   /**
-   * The way from a to b along the streets: { m, coords: [[lon, lat]…], street: true },
-   * or a straight line ({ street: false }) when the streets there are not known.
+   * The way from a to b along the streets: { m, coords, street: true }, where a point with a third
+   * element is a crossing, or a straight line ({ street: false }) when the streets there are not known.
    */
-  async function route(a, b) {
-    const k = legKey(a, b);
+  async function route(a, b, by = 'bike') {
+    const k = legKey(a, b, by);
     const hit = legs.get(k);
     if (hit) return hit;
-    const straight = { m: meters(a, b) * 1.3, coords: [[a.lon, a.lat], [b.lon, b.lat]], street: false };
     try {
-      await loadIndex();
-      const ua = toUnits(a.lon, a.lat), ub = toUnits(b.lon, b.lat), size = hIndex.tileSize, mg = 0.08;
-      const keys = [];
-      for (let tx = Math.floor((Math.min(ua.x, ub.x) - mg) / size); tx <= Math.floor((Math.max(ua.x, ub.x) + mg) / size); tx++) {
-        for (let ty = Math.floor((Math.min(ua.y, ub.y) - mg) / size); ty <= Math.floor((Math.max(ua.y, ub.y) + mg) / size); ty++) if (hIndex.tiles[tx + '_' + ty]) keys.push(tx + '_' + ty);
-      }
-      if (!keys.length || keys.length > 12) { legs.set(k, straight); return straight; }
-      let fresh = false;
-      for (const t of await Promise.all(keys.map(loadTile))) fresh = addRoads(t) || fresh;
-      if (fresh) joinStreets();
-      const na = nearestNode(ua), nb = nearestNode(ub);
-      const r = na && nb ? astar(na.n, nb.n) : null;
-      const out = r
-        ? { m: r.m + na.d + nb.d, coords: [[a.lon, a.lat], ...r.path.map((n) => toLonLat(n.x, n.y)), [b.lon, b.lat]], street: true }
-        : straight;
+      if (!await prepare([a, b])) return straight(a, b);
+      const sa = snap(a), sb = snap(b), r = sa && sb ? ways(sa, [sb], by)[0] : null;
+      if (!r) return straight(a, b);
+      const out = { m: r.m + (sa.d + sb.d) * M, street: true, coords: [
+        [a.lon, a.lat], sa.d * M > 15 ? [...toLonLat(sa.x, sa.y), 1] : toLonLat(sa.x, sa.y), ...r.path.map((n) => (n.adj.length > 2 ? [...toLonLat(n.x, n.y), 1] : toLonLat(n.x, n.y))), toLonLat(sb.x, sb.y), [b.lon, b.lat]] };
       legs.set(k, out);
+      if (legs.size > 200) legs.delete(legs.keys().next().value);
       return out;
     } catch {
-      return straight;
+      return straight(a, b); // no connection yet: not remembered, the next try may do better
     }
   }
+  /** The best order of the stops by the length of the ways along the streets (straight lines where unknown). */
+  async function order(stops, start, by = 'bike') {
+    const pts = start ? [start, ...stops] : stops;
+    let table = null;
+    try {
+      if (await prepare(pts)) {
+        const sn = pts.map(snap);
+        table = pts.map((p, i) => {
+          const row = sn[i] ? ways(sn[i], sn, by) : [];
+          return pts.map((q, j) => (row[j] ? row[j].m + (sn[i].d + sn[j].d) * M : meters(p, q) * 1.6));
+        });
+      }
+    } catch { /* offline: straight lines */ }
+    const at = new Map(pts.map((p, i) => [p, i]));
+    return bestOrder(stops, start, table ? (a, b) => table[at.get(a)][at.get(b)] : meters);
+  }
 
-  return { loadSchedules, loadIndex, loadStreets, search, geocode, findStreets, houseOn, housesNear, houseState, nextChange, route,
+  return { loadSchedules, loadIndex, loadStreets, search, geocode, housesNear, refresh, houseState, nextChange, route, order,
     get schedules() { return schedules; } };
 }
 
 // ---- the order of the stops ----
 
 /**
- * The shortest order to visit the stops from a start point: nearest first, then improved by
- * reversing pieces (2-opt) while that shortens the way. `dist(a, b)` gives the cost of a leg.
+ * The shortest order to visit the stops from a start point (without one, from the first stop).
+ * Up to 11 stops it is exact; more are improved from the nearest-first order by reversing and moving pieces.
  * Returns the indices of `stops` in visiting order.
  */
 export function bestOrder(stops, start, dist = meters) {
   const n = stops.length;
   if (n < 2) return stops.map((_, i) => i);
-  const left = new Set(stops.map((_, i) => i));
-  const order = [];
-  let cur = start;
-  while (left.size) {
-    let bi = -1, bd = Infinity;
-    for (const i of left) {
-      const d = cur ? dist(cur, stops[i]) : 0;
-      if (d < bd) { bd = d; bi = i; }
+  const D = stops.map((a) => stops.map((b) => (a === b ? 0 : dist(a, b))));
+  const S = stops.map((b, i) => (start ? dist(start, b) : i ? Infinity : 0));
+  if (n <= 11) {
+    const full = 1 << n, best = Array.from({ length: full }, () => new Float64Array(n).fill(Infinity)), prev = Array.from({ length: full }, () => new Int8Array(n).fill(-1));
+    for (let i = 0; i < n; i++) best[1 << i][i] = S[i];
+    for (let set = 1; set < full; set++) for (let i = 0; i < n; i++) {
+      const c = best[set][i];
+      if (c === Infinity) continue;
+      for (let j = 0; j < n; j++) if (!(set & (1 << j))) { const s2 = set | (1 << j), nc = c + D[i][j]; if (nc < best[s2][j]) { best[s2][j] = nc; prev[s2][j] = i; } }
     }
-    order.push(bi); left.delete(bi); cur = stops[bi];
+    let set = full - 1, at = best[set].indexOf(Math.min(...best[set]));
+    const out = [];
+    while (at >= 0) { out.push(at); const p = prev[set][at]; set ^= 1 << at; at = p; }
+    return out.reverse();
   }
-  const pt = (i) => (i < 0 ? start : stops[order[i]]);
-  const cost = (i, j) => (pt(i) && pt(j) ? dist(pt(i), pt(j)) : 0);
-  for (let improved = true, guard = 0; improved && guard < 50; guard++) {
+  const len = (o) => o.reduce((m, x, i) => m + (i ? D[o[i - 1]][x] : S[x]), 0);
+  let order = [];
+  const left = new Set(stops.keys());
+  while (left.size) {
+    const cur = order[order.length - 1];
+    let bi = -1, bd = Infinity;
+    for (const i of left) { const d = cur == null ? S[i] : D[cur][i]; if (bi < 0 || d < bd) { bd = d; bi = i; } }
+    order.push(bi); left.delete(bi);
+  }
+  let cost = len(order);
+  for (let improved = true, guard = 0; improved && guard < 60; guard++) {
     improved = false;
-    for (let i = start ? -1 : 0; i < n - 2; i++) {
-      for (let j = i + 2; j < n; j++) {
-        // Reverse order[i+1..j]: the legs (i, i+1) and (j, j+1) become (i, j) and (i+1, j+1).
-        const before = cost(i, i + 1) + (j + 1 < n ? cost(j, j + 1) : 0);
-        const after = cost(i, j) + (j + 1 < n ? cost(i + 1, j + 1) : 0);
-        if (after + 1 < before) {
-          const seg = order.slice(i + 1, j + 1).reverse();
-          order.splice(i + 1, seg.length, ...seg);
-          improved = true;
-        }
-      }
+    const take = (o) => { const c = len(o); if (c + 1 < cost) { order = o; cost = c; improved = true; } };
+    for (let i = 0; i < n - 1; i++) for (let j = i + 1; j < n; j++) take([...order.slice(0, i), ...order.slice(i, j + 1).reverse(), ...order.slice(j + 1)]);
+    for (let size = 1; size <= 3; size++) for (let i = 0; i + size <= n; i++) for (let j = 0; j <= n - size; j++) {
+      const rest = [...order.slice(0, i), ...order.slice(i + size)];
+      if (j !== i) take([...rest.slice(0, j), ...order.slice(i, i + size), ...rest.slice(j)]);
     }
   }
   return order;
@@ -534,38 +837,57 @@ export function timeline(legsM, startAt, speedKmh, stopMin) {
   });
 }
 
+const pt = (c) => ({ lon: c[0], lat: c[1] });
+/** The point `m` metres along the way from index `i`, forwards (step 1) or backwards (step -1). */
+function along(coords, i, step, m) {
+  for (let left = m; ;) {
+    const j = i + step;
+    if (j < 0 || j >= coords.length) return coords[i];
+    const d = meters(pt(coords[i]), pt(coords[j]));
+    if (d >= left) { const t = left / d; return [coords[i][0] + (coords[j][0] - coords[i][0]) * t, coords[i][1] + (coords[j][1] - coords[i][1]) * t]; }
+    left -= d; i = j;
+  }
+}
 /**
- * A turn instruction for the next bend of the way ahead: { turn: 'left'|'right'|'sharpLeft'|'sharpRight'|'straight'|'arrive', m }.
- * `coords` is the way from the courier on, [[lon, lat]…].
+ * The next turn on the way ahead: { turn: 'left'|'right'|'sharpLeft'|'sharpRight'|'arrive', m }.
+ * Only crossings count when the way marks them: a street that just bends needs no instruction.
  */
 export function nextTurn(coords) {
+  const marked = coords.some((c) => c[2]);
   let m = 0;
   for (let i = 1; i < coords.length - 1; i++) {
-    const a = { lon: coords[i - 1][0], lat: coords[i - 1][1] }, b = { lon: coords[i][0], lat: coords[i][1] }, c = { lon: coords[i + 1][0], lat: coords[i + 1][1] };
-    m += meters(a, b);
-    if (meters(b, c) < 6) continue;
-    let d = bearing(b, c) - bearing(a, b);
+    m += meters(pt(coords[i - 1]), pt(coords[i]));
+    if ((marked && !coords[i][2]) || m < 3) continue;
+    // Looked at from 18 m before to 18 m after, so a corner drawn with several points is one turn.
+    const a = along(coords, i, -1, 18), c = along(coords, i, 1, 18), b = coords[i];
+    if (meters(pt(b), pt(c)) < 5 || meters(pt(a), pt(b)) < 3) continue;
+    let d = bearing(pt(b), pt(c)) - bearing(pt(a), pt(b));
     if (d > 180) d -= 360;
     if (d < -180) d += 360;
-    if (Math.abs(d) >= 35) return { turn: d > 0 ? (d > 120 ? 'sharpRight' : 'right') : (d < -120 ? 'sharpLeft' : 'left'), m };
+    if (Math.abs(d) >= 40) return { turn: d > 0 ? (d > 125 ? 'sharpRight' : 'right') : (d < -125 ? 'sharpLeft' : 'left'), m };
   }
-  for (let i = Math.max(1, coords.length - 1); i < coords.length; i++) m += meters({ lon: coords[i - 1][0], lat: coords[i - 1][1] }, { lon: coords[i][0], lat: coords[i][1] });
+  if (coords.length > 1) m += meters(pt(coords[coords.length - 2]), pt(coords[coords.length - 1]));
   return { turn: 'arrive', m };
 }
 
-/** The way that is still ahead: the part of `coords` after the point nearest to `pos`, starting at `pos`. */
+/**
+ * What is left of the way: { ahead: from the nearest point of the way on, coords: the same from the courier's
+ * own position, off: metres from the way }.
+ */
 export function remaining(coords, pos) {
-  if (coords.length < 2) return coords;
+  if (coords.length < 2) return { coords: [[pos.lon, pos.lat], ...coords], ahead: coords, off: coords.length ? meters(pos, pt(coords[0])) : 0 };
+  const kx = Math.cos(pos.lat * Math.PI / 180); // degrees of longitude are shorter than degrees of latitude
   let bi = 0, bd = Infinity, bp = null;
   for (let i = 0; i < coords.length - 1; i++) {
     const a = coords[i], b = coords[i + 1];
-    const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
-    const u = l ? Math.max(0, Math.min(1, ((pos.lon - a[0]) * dx + (pos.lat - a[1]) * dy) / l)) : 0;
-    const p = [a[0] + u * dx, a[1] + u * dy];
-    const d = meters(pos, { lon: p[0], lat: p[1] });
-    if (d < bd) { bd = d; bi = i; bp = p; }
+    const dx = (b[0] - a[0]) * kx, dy = b[1] - a[1], l = dx * dx + dy * dy;
+    const u = l ? Math.max(0, Math.min(1, ((pos.lon - a[0]) * kx * dx + (pos.lat - a[1]) * dy) / l)) : 0;
+    const p = [a[0] + u * (b[0] - a[0]), a[1] + u * dy];
+    const d = meters(pos, pt(p));
+    if (d < bd - 0.5) { bd = d; bi = i; bp = p; }
   }
-  return { coords: [[pos.lon, pos.lat], bp, ...coords.slice(bi + 1)], off: bd };
+  const ahead = [bp, ...coords.slice(bi + 1)];
+  return { coords: [[pos.lon, pos.lat], ...ahead], ahead, off: bd };
 }
 
 export function lengthM(coords) {

@@ -31,6 +31,21 @@ jobs:
       - name: Build
         working-directory: android
         run: chmod +x gradlew && ./gradlew --no-daemon :app:assembleDebug
+      - name: Check the signing key
+        # Tells before a release whether the key is in place; prints no values.
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for n in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do test -n "${!n}" && echo "signing: $n is set" || echo "signing: $n is missing"; done
+          if test -n "$KEYSTORE_BASE64"; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/key.jks" && keytool -list -keystore "$RUNNER_TEMP/key.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1 \
+              && echo "signing: the key opens" || echo "signing: the key does not open"
+            rm -f "$RUNNER_TEMP/key.jks"
+          fi
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

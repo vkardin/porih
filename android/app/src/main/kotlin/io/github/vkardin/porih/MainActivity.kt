@@ -87,16 +87,20 @@ class MainActivity : Activity() {
         statusBarColor = Color.TRANSPARENT
         navigationBarColor = Color.TRANSPARENT
         if (Build.VERSION.SDK_INT >= 29) isNavigationBarContrastEnforced = false
-        if (!isDark()) {
-            if (Build.VERSION.SDK_INT >= 30) {
-                insetsController?.setSystemBarsAppearance(
-                    android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
-                    android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
-                )
-            } else {
-                decorView.systemUiVisibility = decorView.systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-            }
+        // Dark icons in the system bars on the light theme, light ones on the dark.
+        if (Build.VERSION.SDK_INT >= 30) {
+            val light = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            insetsController?.setSystemBarsAppearance(if (isDark()) 0 else light, light)
+        } else if (!isDark()) {
+            decorView.systemUiVisibility = decorView.systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         }
+    }
+
+    /** The theme can change in the middle of a trip (a schedule, battery saver): the page follows by itself. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        web.setBackgroundColor(Color.parseColor(if (isDark()) "#0f141f" else "#eef1f6"))
+        window.setDecorFitsSystemWindowsCompat()
     }
 
     /** The page draws under the system bars; it gets their size as CSS pixels. */

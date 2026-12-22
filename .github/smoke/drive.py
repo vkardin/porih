@@ -6,7 +6,7 @@ os.makedirs(out, exist_ok=True)
 PKG = 'io.github.vkardin.porih'
 
 def adb(*a, check=False):
-    r = subprocess.run(['adb', *a], capture_output=True, text=True)
+    r = subprocess.run(['adb', *a], capture_output=True, encoding='utf-8', errors='replace')
     if check and r.returncode: raise SystemExit(r.stderr)
     return r.stdout
 
@@ -47,11 +47,11 @@ adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(12)
 shot('1-empty')
 
 # A list pasted from a delivery chat: two addresses with door details.
-share("Замовлення 1: проспект Миру 50, під'їзд 3, кв 41, код 4417\nЗамовлення 2: проспект Металургів 28, під'їзд 2, поверх 5")
+share("Замовлення 1: проспект Миру 50, під'їзд 3, кв 41, код 4417, 0671234567\nЗамовлення 2: проспект Металургів 28, під'їзд 2, поверх 5")
 time.sleep(14)
 shot('2-shared-list')
 # One more, shared on its own, as from Maps or a chat.
-share('вулиця Незабудок 5')
+share('вул. Героїв АТО 81а')
 time.sleep(10)
 shot('3-three-stops')
 
@@ -62,9 +62,22 @@ adb('emu', 'geo', 'fix', '33.39038', '47.90963'); time.sleep(8)
 shot('5-arrived')
 tap_text('Доставлено'); time.sleep(8)
 shot('6-next-stop')
-adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(2)
+adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(3)
+shot('7-after-back')
 
-with open(f'{out}/logcat.txt', 'w') as f:
+# Search with the keyboard open, a stop's details, and the light theme on the move.
+tap_text('Додати'); time.sleep(3)
+adb('shell', 'input', 'text', 'Soborna'); time.sleep(4)
+shot('8-search')
+adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(2)
+tap_text('Назад'); time.sleep(2)
+tap_text('Деталі'); time.sleep(3)
+shot('9-details')
+adb('shell', 'cmd', 'uimode', 'night', 'yes'); time.sleep(6)
+tap_text('Готово'); time.sleep(6)
+shot('10-dark')
+
+with open(f'{out}/logcat.txt', 'w', encoding='utf-8') as f:
     f.write(adb('logcat', '-d', '-t', '3000'))
 crash = adb('logcat', '-d', '-b', 'crash')
 if crash.strip():
