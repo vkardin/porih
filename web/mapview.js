@@ -1,6 +1,7 @@
 // Поріг: the map. Buildings with numbers and power, doors, landmarks, the way and the stops, in several looks;
 // a town can be saved to work without a connection.
 import { toLonLat, toUnits, meters } from './engine.js';
+import { THEMES, drawStyle } from './colours.js';
 
 const HOST = 'https://tiles.openfreemap.org/';
 const CACHE = 'porih-map-v1';
@@ -8,9 +9,11 @@ const EMPTY = { type: 'FeatureCollection', features: [] };
 const feat = (geometry, properties) => ({ type: 'Feature', geometry, properties });
 const point = (p) => ({ type: 'Point', coordinates: [p.lon, p.lat] });
 
-export const LOOKS = ['auto', 'light', 'dark', 'full', '3d'];
+export const LOOKS = ['auto', 'mint', 'full', 'light', 'sun', 'sand', 'dark', 'night'];
 const PALETTE = {
   dark: { route: '#5b9bff', casing: '#0d2a5c', on: '#e0a92e', soonOff: '#ff8a3d', off: '#5a6580', soonOn: '#8f9f5c', maybe: '#b8713a', unknown: '#232b3b', edge: '#3a455c', num: '#f4f0e4', yard: '#3a455c', path: '#7fa98f', halo: '#141a26', done: '#3fbf8a', ink: '#0f141f' },
+  night: { route: '#5b9bff', casing: '#06162f', on: '#c98f14', soonOff: '#e0702a', off: '#3c4457', soonOn: '#6d7c40', maybe: '#96592a', unknown: '#1b1c21', edge: '#3a3b42', num: '#fff3d0', yard: '#26282e', path: '#6f9a80', halo: '#000000', done: '#3fbf8a', ink: '#000000' },
+  sun: { route: '#0047d6', casing: '#ffffff', on: '#ffc21a', soonOff: '#ff7a1f', off: '#8791a5', soonOn: '#b7c94f', maybe: '#e79a55', unknown: '#dcdcdc', edge: '#5a5a5a', num: '#000000', yard: '#9a9a9a', path: '#157a3f', halo: '#ffffff', done: '#147a50', ink: '#ffffff' },
   light: { route: '#2f6fe8', casing: '#ffffff', on: '#ffd873', soonOff: '#ffb07a', off: '#a3acbd', soonOn: '#d3dc9a', maybe: '#f3c39c', unknown: '#e6e8ec', edge: '#cfd4de', num: '#2a3142', yard: '#d3d8e2', path: '#4f9a74', halo: '#ffffff', done: '#2a9d6e', ink: '#ffffff' },
 };
 export const PLACES = { shop: '🛒', mall: '🏬', cafe: '☕', pharmacy: '✚', bank: '₴', fuel: '⛽', post: '✉', wc: 'WC', water: '💧', bike: '🔧', charge: '⚡', hospital: 'H', school: '🎓', police: '👮', signals: '🚦', shelter: '🛡' };
@@ -26,11 +29,11 @@ async function stored(url, signal) {
   return r;
 }
 
-export function createMap(el, ml, { engine, look = 'auto', lang = 'uk', center = [33.39, 47.91], on = {}, palette: forced } = {}) {
+export function createMap(el, ml, { engine, look = 'auto', three = false, lang = 'uk', center = [33.39, 47.91], on = {}, palette: forced } = {}) {
   const scheme = matchMedia('(prefers-color-scheme: dark)');
-  const isDark = () => (look === 'dark' ? true : look === 'auto' ? scheme.matches : false);
-  const base = () => (look === 'full' || look === '3d' ? 'liberty' : isDark() ? 'dark' : 'positron');
-  const P = () => forced || PALETTE[isDark() ? 'dark' : 'light'];
+  const isDark = () => (look === 'dark' || look === 'night' ? true : look === 'auto' ? scheme.matches : false);
+  const base = () => (look === 'full' || THEMES[look] ? 'liberty' : isDark() ? 'dark' : 'positron');
+  const P = () => forced || PALETTE[look] || PALETTE[isDark() ? 'dark' : 'light'];
   let ready = false, first = true;
   if (!ml.porihProtocol) {
     ml.porihProtocol = true;
@@ -50,17 +53,18 @@ export function createMap(el, ml, { engine, look = 'auto', lang = 'uk', center =
     if (s.glyphs) s.glyphs = kept(s.glyphs);
     return s;
   }
-  const map = new ml.Map({ container: el, style: { version: 8, sources: {}, layers: [{ id: 'blank', type: 'background', paint: { 'background-color': isDark() ? '#141a26' : '#eef0f3' } }] },
-    center, zoom: 12, attributionControl: { compact: true }, pitchWithRotate: false, dragRotate: false, maxPitch: 65, fadeDuration: 0 });
+  const map = new ml.Map({ container: el, style: { version: 8, sources: {}, layers: [{ id: 'blank', type: 'background', paint: { 'background-color': THEMES[look] ? THEMES[look].bg : isDark() ? '#141a26' : '#eef0f3' } }] },
+    center, zoom: 12, pitch: three ? 55 : 0, attributionControl: { compact: true }, pitchWithRotate: false, dragRotate: false, maxPitch: 65, fadeDuration: 0 });
   map.on('styleimagemissing', (e) => { if (!map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });
   let wanted = 0;
   async function setStyle() {
     const my = ++wanted;
     ready = false;
     try {
-      const s = await styleOf(base());
+      let s = await styleOf(base());
       if (my !== wanted) return;
-      tune(s);
+      const own = THEMES[look];
+      if (own) s = drawStyle(own, Object.values(s.sources).find((x) => x.type === 'vector'), s.glyphs, lang); else tune(s);
       map.setStyle(s, { diff: false });
       map.once('style.load', () => { if (my === wanted) setup(); });
     } catch { if (my === wanted) setTimeout(() => { if (!ready && my === wanted) setStyle(); }, 6000); }
@@ -86,7 +90,7 @@ export function createMap(el, ml, { engine, look = 'auto', lang = 'uk', center =
   const data = { ways: EMPTY, route: EMPTY, nav: EMPTY, stops: EMPTY, me: EMPTY, houses: EMPTY, doors: EMPTY, places: EMPTY, picked: EMPTY };
   const put = (id, d) => { data[id] = d; if (ready) map.getSource(id).setData(d); };
   function setup() {
-    const C = P(), three = look === '3d';
+    const C = P();
     for (const id of Object.keys(data)) map.addSource(id, { type: 'geojson', data: data[id] });
     map.addImage('door', arrow(C.route), { pixelRatio: 2 });
     map.addImage('door-own', arrow('#d6457a'), { pixelRatio: 2 });
@@ -143,7 +147,7 @@ export function createMap(el, ml, { engine, look = 'auto', lang = 'uk', center =
     const expr = ['match', ['get', 'g']];
     for (const [s, ks] of by) expr.push(ks, C[s]);
     expr.push(C.unknown);
-    map.setPaintProperty('houses', look === '3d' ? 'fill-extrusion-color' : 'fill-color', by.size ? expr : C.unknown);
+    map.setPaintProperty('houses', three ? 'fill-extrusion-color' : 'fill-color', by.size ? expr : C.unknown);
   }
   async function refresh() {
     if (!ready || map.getZoom() < 14) return;
@@ -155,7 +159,7 @@ export function createMap(el, ml, { engine, look = 'auto', lang = 'uk', center =
       const ts = (await Promise.all(keys.map((k) => engine.loadTile(k).catch(() => null)))).filter(Boolean);
       const things = await engine.streets.things(a.x, a.y, z.x, z.y).catch(() => ({ key: '', entrances: [], blocks: [], barriers: [], places: [], ways: [] }));
       if (my !== seq || !ready) return;
-      const sig = ts.map((t) => t.key).join() + '#' + things.key + '#' + ownSeq + look;
+      const sig = ts.map((t) => t.key).join() + '#' + things.key + '#' + ownSeq + look + three;
       if (sig === drawn) return;
       drawn = sig;
       const q = engine.houses.q, feats = [], high = new Map();
@@ -234,8 +238,9 @@ export function createMap(el, ml, { engine, look = 'auto', lang = 'uk', center =
 
   return {
     map, put, refresh, colour, save, meters,
-    get ready() { return ready; }, get look() { return look; },
-    setLook(l) { look = l; if (l !== '3d') map.jumpTo({ pitch: 0 }); setStyle(); if (l === '3d') map.jumpTo({ pitch: 55, zoom: Math.max(map.getZoom(), 15.5) }); },
+    get ready() { return ready; }, get look() { return look; }, get three() { return three; },
+    setLook(l) { look = l; setStyle(); },
+    setThree(v) { three = v; map.jumpTo(v ? { pitch: 55, zoom: Math.max(map.getZoom(), 15.5) } : { pitch: 0 }); setStyle(); },
     setTime(d) { when = d; colour(); },
     setOwn(list) { own = list; ownSeq++; drawn = ''; refresh(); },
     pick(outline) { put('picked', outline ? feat({ type: 'LineString', coordinates: outline }, {}) : EMPTY); },

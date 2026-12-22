@@ -159,7 +159,7 @@ function plural(n, one, few, many) {
 // The second page of the dictionary: the map, doors, orders, the shift.
 Object.assign(uk, {
   cancel: 'Скасувати', close: 'Закрити', save: 'Зберегти', saved: 'Збережено', today: 'Сьогодні', tomorrow: 'Завтра', shift: 'Зміна й гроші',
-  looks: 'Вигляд карти', timeOnMap: 'Світло в інший час', legend: 'Кольори будинків', lookNames: { auto: 'Як у телефоні', light: 'Світла', dark: 'Темна', full: 'Докладна', '3d': 'Об\'ємна' },
+  looks: 'Вигляд карти', timeOnMap: 'Світло в інший час', legend: 'Кольори будинків', lookNames: { auto: 'Як у телефоні', light: 'Світла', dark: 'Темна', full: 'Докладна', mint: 'М\'ятна', sun: 'Контрастна', sand: 'Тепла', night: 'Чорна' }, three: 'Об\'ємні будинки',
   states: { on: 'світло є', soonOff: 'скоро вимкнуть', off: 'світла немає', soonOn: 'скоро ввімкнуть', maybe: 'можливе відключення', unknown: 'невідомо' },
   offlineTitle: 'Без зв\'язку', saveTown: (c) => `Зберегти: ${c}`, here: 'місце довкола', saveTownText: 'Карта, будинки, вулиці й під\'їзди відкриватимуться без інтернету. Краще через Wi-Fi: це десятки мегабайтів.', saving: (p) => `Зберігаємо… ${p}%`, savedTown: (c) => `Збережено: ${c}`, savedPart: 'Збереглося не все. Спробуйте ще раз.',
   toRoute: 'У маршрут', goNow: 'Їхати', levels: (n) => `${n} поверхів`, group: (g) => `черга ${g}`, offAt: (t) => `без світла ${t}`, noOff: 'відключень немає', uah: (n) => `${n} грн`,
@@ -180,7 +180,7 @@ Object.assign(uk, {
 });
 Object.assign(en, {
   cancel: 'Cancel', close: 'Close', save: 'Save', saved: 'Saved', today: 'Today', tomorrow: 'Tomorrow', shift: 'Shift and money',
-  looks: 'Map look', timeOnMap: 'Power at another time', legend: 'Building colours', lookNames: { auto: 'Like the phone', light: 'Light', dark: 'Dark', full: 'Detailed', '3d': '3D' },
+  looks: 'Map look', timeOnMap: 'Power at another time', legend: 'Building colours', lookNames: { auto: 'Like the phone', light: 'Light', dark: 'Dark', full: 'Detailed', mint: 'Mint', sun: 'High contrast', sand: 'Warm', night: 'Black' }, three: '3D buildings',
   states: { on: 'power on', soonOff: 'off soon', off: 'no power', soonOn: 'on soon', maybe: 'possible outage', unknown: 'unknown' },
   offlineTitle: 'Without a connection', saveTown: (c) => `Save: ${c}`, here: 'the area around', saveTownText: 'The map, buildings, streets and entrances will open without the internet. Better over Wi-Fi: it is tens of megabytes.', saving: (p) => `Saving… ${p}%`, savedTown: (c) => `Saved: ${c}`, savedPart: 'Not everything was saved. Try again.',
   toRoute: 'Add to route', goNow: 'Go', levels: (n) => `${n} floors`, group: (g) => `group ${g}`, offAt: (t) => `no power ${t}`, noOff: 'no outages', uah: (n) => `${n} UAH`,
@@ -200,7 +200,7 @@ Object.assign(en, {
 });
 Object.assign(ru, {
   cancel: 'Отмена', close: 'Закрыть', save: 'Сохранить', saved: 'Сохранено', today: 'Сегодня', tomorrow: 'Завтра', shift: 'Смена и деньги',
-  looks: 'Вид карты', timeOnMap: 'Свет в другое время', legend: 'Цвета домов', lookNames: { auto: 'Как в телефоне', light: 'Светлая', dark: 'Тёмная', full: 'Подробная', '3d': 'Объёмная' },
+  looks: 'Вид карты', timeOnMap: 'Свет в другое время', legend: 'Цвета домов', lookNames: { auto: 'Как в телефоне', light: 'Светлая', dark: 'Тёмная', full: 'Подробная', mint: 'Мятная', sun: 'Контрастная', sand: 'Тёплая', night: 'Чёрная' }, three: 'Объёмные дома',
   states: { on: 'свет есть', soonOff: 'скоро выключат', off: 'света нет', soonOn: 'скоро включат', maybe: 'возможно отключение', unknown: 'неизвестно' },
   offlineTitle: 'Без связи', saveTown: (c) => `Сохранить: ${c}`, here: 'место вокруг', saveTownText: 'Карта, дома, улицы и подъезды будут открываться без интернета. Лучше через Wi-Fi: это десятки мегабайтов.', saving: (p) => `Сохраняем… ${p}%`, savedTown: (c) => `Сохранено: ${c}`, savedPart: 'Сохранилось не всё. Попробуйте ещё раз.',
   toRoute: 'В маршрут', goNow: 'Ехать', levels: (n) => `${n} этажей`, group: (g) => `очередь ${g}`, offAt: (t) => `без света ${t}`, noOff: 'отключений нет', uah: (n) => `${n} грн`,

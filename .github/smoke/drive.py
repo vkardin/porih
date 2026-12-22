@@ -41,6 +41,15 @@ def page(code):
 STATE = '''(() => { const c = document.querySelector('.maplibregl-canvas'), g = c && (c.getContext('webgl2') || c.getContext('webgl')), r = c && c.getBoundingClientRect(), v = window.porih.view && window.porih.view();
   return { canvas: c && [c.width, c.height, r.width, r.height], lost: g && g.isContextLost(), win: [innerWidth, innerHeight], hidden: document.hidden, map: v, toast: document.querySelector('.toast').textContent }; })()'''
 
+PIXELS = '''new Promise((ok) => { const m = window.porih.map; m.once('render', () => { const g = m.painter.context.gl, b = new Uint8Array(4 * 400), c = new Set(); g.readPixels(g.drawingBufferWidth >> 2, g.drawingBufferHeight >> 1, 400, 1, g.RGBA, g.UNSIGNED_BYTE, b); for (let i = 0; i < 1600; i += 4) c.add(b.slice(i, i + 4).join()); ok({ colours: c.size, first: [...c].slice(0, 4), gpu: g.getParameter(g.VERSION) }); }); m.triggerRepaint(); })'''
+
+def map_seen():
+    """Whether the screen really shows a map: the emulator sometimes leaves the canvas out of the picture."""
+    raw = subprocess.run(['adb', 'exec-out', 'screencap'], capture_output=True).stdout
+    w, h = int.from_bytes(raw[:4], 'little'), int.from_bytes(raw[4:8], 'little')
+    row = raw[16 + (h // 4) * w * 4:][:w * 4]
+    return len({row[i:i + 4] for i in range(0, len(row), 4)}) > 6
+
 def has_text(text):
     adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')
     return text in adb('shell', 'cat', '/sdcard/ui.xml')
@@ -58,7 +67,13 @@ adb('install', '-r', '-g', apk, check=True)
 adb('emu', 'geo', 'fix', '33.3800', '47.9125')
 adb('logcat', '-G', '16M'); adb('logcat', '-c')
 adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(12)
-shot('1-empty')
+for n in range(4):
+    if map_seen(): break
+    print('the map is not on the screen, start', n, flush=True)
+    page(PIXELS)
+    adb('shell', 'am', 'force-stop', PKG); time.sleep(2)
+    adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(12)
+shot('1-empty'); print('map on the screen:', map_seen(), flush=True)
 
 # A list pasted from a delivery chat: two addresses with door details.
 share("Замовлення 1: проспект Миру 50, під'їзд 3, кв 41, код 4417, 0671234567\nЗамовлення 2: проспект Металургів 28, під'їзд 2, поверх 5")
@@ -106,11 +121,14 @@ shot('9-next-stop')
 tap_text('Зупинити'); time.sleep(5)
 tap_text('Вигляд карти'); time.sleep(3)
 shot('10-looks')
-tap_text('Об\'ємна'); time.sleep(12)
+tap_text('Об\'ємні будинки'); time.sleep(10)
 shot('11-3d')
 tap_text('Вигляд карти'); time.sleep(3)
-tap_text('Докладна'); time.sleep(10)
-shot('12-detailed')
+tap_text('Об\'ємні будинки'); time.sleep(4)
+for i, name in enumerate(('М\'ятна', 'Контрастна', 'Тепла', 'Чорна', 'Докладна')):
+    tap_text('Вигляд карти'); time.sleep(3)
+    tap_text(name); time.sleep(8)
+    shot(f'12-{i}')
 tap_text('Ще'); time.sleep(2)
 tap_text('Зміна й гроші'); time.sleep(3)
 shot('13-shift')

@@ -18,6 +18,7 @@ const state = {
   sorted: saved.sorted !== false,
   settings: { by: 'bike', stopMin: 3, city: '', radius: 35, lang: '', look: 'auto', voice: true, light: true, alerts: true, share: true, fee: '', fuel: '', fuelPrice: '', ...(saved.settings || {}) },
 };
+if (state.settings.look === '3d') { state.settings.look = 'full'; state.settings.three = true; } // before 1.1 the volume was a look of its own
 let doors = (() => { try { return JSON.parse(localStorage.getItem(DOORS)) || {}; } catch { return {}; } })();
 const T = TEXTS[pickLang(state.settings.lang)];
 document.documentElement.lang = pickLang(state.settings.lang);
@@ -147,7 +148,7 @@ let view = null, map = null;
 const mapOk = () => view && view.ready;
 if (ml) {
   try {
-    view = createMap(mapEl, ml, { engine, look: state.settings.look, lang: pickLang(state.settings.lang), on: {
+    view = createMap(mapEl, ml, { engine, look: state.settings.look, three: state.settings.three, lang: pickLang(state.settings.lang), on: {
       ready: () => { ownChanged(); drawMap(); fitStops(); },
       stop: (id) => { if (!placing) openStop(id); },
       path: (id) => { if (!placing) openPath(id); },
@@ -864,8 +865,8 @@ function openLooks() {
     h('section', { class: 'set' }, h('h3', null, T.offlineTitle), progress, go),
     h('section', { class: 'set' }, h('h3', null, T.legend), h('div', { class: 'legend' }, ['on', 'soonOff', 'off', 'soonOn', 'maybe', 'unknown'].map((k) => h('span', null, h('i', { style: `background:${C[k]}` }), T.states[k])))),
     h('section', { class: 'set' }, h('h3', null, T.addPath), h('p', { class: 'hint' }, T.pathWhy), h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => { goBack(); setTimeout(startPath, 150); } }, icon('plus', 20), T.addPath)),
-    h('section', { class: 'set' }, h('h3', null, T.looks), list)], h('button', { class: 'btn btn-primary', type: 'button', onclick: goBack }, T.ready));
-  layer.querySelector('.panel-body').classList.add('from-bottom');
+    h('section', { class: 'set' }, h('h3', null, T.looks), h('button', { class: 'flip', type: 'button', role: 'switch', 'aria-checked': String(!!state.settings.three), onclick: () => { state.settings.three = !state.settings.three; save(); goBack(); if (view) view.setThree(state.settings.three); } }, h('span', null, T.three), h('i', { 'aria-hidden': 'true' })), list)], h('button', { class: 'btn btn-primary', type: 'button', onclick: goBack }, T.ready));
+  layer.querySelector('.panel-body').classList.add('from-bottom'); layer.querySelector('.panel-body').scrollTop = 1e5;
 }
 /** The box of the courier's town, by where its streets are; around the courier when no town is chosen. */
 async function townBox(city) {
@@ -1094,7 +1095,7 @@ function stopNav() {
   if (native && native.hush) native.hush();
   if (native && native.location) native.location(false);
   tell();
-  if (was && mapOk()) { map.easeTo({ pitch: view.look === '3d' ? 55 : 0, bearing: 0, duration: 0 }); fitStops(); }
+  if (was && mapOk()) { map.easeTo({ pitch: view.three ? 55 : 0, bearing: 0, duration: 0 }); fitStops(); }
   render(); drawMap();
 }
 function locateMe() {
@@ -1265,7 +1266,8 @@ window.porih = {
   /** The trip service ticks here: a page behind another app has its own timers slowed down. */
   tick() { dead(); if (Date.now() - ticked > 30000) { ticked = Date.now(); replan(); checkAlert(); } },
   image: (url) => receiveImage(url),
-  view: () => (view ? { look: view.look, ready: view.ready, zoom: view.map.getZoom(), at: view.map.getCenter().toArray(), layers: (view.map.getStyle() || { layers: [] }).layers.length, loaded: view.map.loaded() } : null),
+  get map() { return map; },
+  view: () => (view ? { look: view.look, three: view.three, ready: view.ready, zoom: view.map.getZoom(), at: view.map.getCenter().toArray(), layers: (view.map.getStyle() || { layers: [] }).layers.length, loaded: view.map.loaded() } : null),
   /** Buttons of the notification and the widget. */
   press: (what) => { const s = nextStop(); if (what === 'done' && s) markDone(s.id); else if (what === 'go' && s && !nav.on) startNav(); else if (what === 'stop') stopNav(); },
   /** The back button: closes what is open; false when there is nothing to close. */

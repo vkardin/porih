@@ -20,7 +20,7 @@ It knows the power outage schedules from [Коли Є](https://github.com/vkardi
 
 ## What it does
 
-- **Shows the buildings.** Numbers, entrances with flats, shops, pharmacies and traffic lights. The map is light, dark, detailed or 3D. Tap a building for its address, power schedule, entrances and code.
+- **Shows the buildings.** Numbers, entrances with flats, shops, pharmacies and traffic lights. Eight colour styles of the map, with 3D buildings if you like. Tap a building for its address, power schedule, entrances and code.
 - **Finds the entrance by the flat.** From OpenStreetMap; where it knows nothing, Поріг works it out and says “about”. A missing entrance, barrier or path can be added on the map.
 - **Takes addresses as they come.** Search, a list from a chat, a screenshot of an order, voice or a share. Entrance, floor, flat, code, phone, sum and “by 14:30” are picked out of the text.
 - **Arranges the stops sensibly.** Streets, deadlines, urgent orders, pick-ups and the hours without power all count.
