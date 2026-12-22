@@ -1,0 +1,35 @@
+name: update-check
+# After a release: an older version on an emulator updates itself from GitHub.
+on:
+  workflow_dispatch:
+    inputs:
+      from: { description: 'Older version', required: true }
+      to: { description: 'Released version', required: true }
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: curl -fsSL -o old.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/android-v$FROM/porih-$FROM.apk"
+        env: { FROM: "${{ inputs.from }}" }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: { TO: "${{ inputs.to }}" }
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 .github/smoke/update.py old.apk "$TO" smoke
+      - if: always()
+        run: |
+          url="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git"
+          git clone -q --depth 1 -b smoke "$url" pub && mkdir -p pub/update && cp smoke/* pub/update/ && cd pub
+          git config user.name "vKardin" && git config user.email "63503018+vkardin@users.noreply.github.com"
+          git add -A && git commit -qm "Update check" && git push -q origin smoke
