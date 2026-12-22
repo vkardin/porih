@@ -847,7 +847,7 @@ function toggleTime() {
 
 const OBLAST = { cherkasy: 'Черкаська', chernihiv: 'Чернігівська', chernivtsi: 'Чернівецька', dnipropetrovsk: 'Дніпропетровська', 'dnipropetrovsk-cek': 'Дніпропетровська', 'ivano-frankivsk': 'Івано-Франківська', kharkiv: 'Харківська', khmelnytskyi: 'Хмельницька', kirovohrad: 'Кіровоградська', kyiv: 'Київська', 'kyiv-city': 'м. Київ', lviv: 'Львівська', mykolaiv: 'Миколаївська', odesa: 'Одеська', poltava: 'Полтавська', rivne: 'Рівненська', sumy: 'Сумська', ternopil: 'Тернопільська', vinnytsia: 'Вінницька', volyn: 'Волинська', zakarpattia: 'Закарпатська', zaporizhzhia: 'Запорізька', zhytomyr: 'Житомирська' };
 const getText = async (url) => (native && native.get ? ask('get', url) : fetch(url).then((r) => (r.ok ? r.text() : null)).catch(() => null));
-let raid = false, raidIds = null, raidFor = '';
+let raid = false, raidIds = null, raidFor = '', raidLogged = false;
 async function checkAlert() {
   if (!state.settings.alerts) { siren.hidden = true; raid = false; return; }
   const s = nextStop() || state.stops[0];
@@ -868,9 +868,10 @@ async function checkAlert() {
     const red = (a) => !a.activeAlertLevels || !a.activeAlertLevels.length || a.activeAlertLevels.some((l) => l.alertLevel === 'Red');
     const on = list.some((x) => (x.activeAlerts || []).some((a) => red(a) && raidIds.has(String(a.regionId))));
     if (on !== raid) { raid = on; if (on) { buzz(600); say(T.raid); if (native && native.notify) native.notify(T.raid, T.raidText); } else say(T.raidOver); }
+    if (raidFor && !raidLogged) { raidLogged = true; console.info(`alerts: watching ${raidIds.size} areas`); }
     siren.hidden = !raid;
     if (raid) siren.replaceChildren(icon('shield', 24), h('span', null, h('b', null, T.raid), h('small', null, T.raidText)));
-  } catch { /* no answer: nothing is claimed */ }
+  } catch (e) { console.warn('alerts: ' + e.message); /* no answer: nothing is claimed */ }
 }
 setInterval(() => { if (!document.hidden || nav.on) checkAlert(); }, 30000);
 async function openShelter() {

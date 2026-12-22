@@ -107,8 +107,33 @@ shot('13-shift')
 tap_text('Готово'); time.sleep(2)
 tap_text('Додати'); time.sleep(3)
 shot('14-add')
-adb('shell', 'cmd', 'uimode', 'night', 'yes'); time.sleep(14)
-shot('15-dark')
+tap_text('Назад'); time.sleep(2)
+
+# A screenshot of an order, shared into the app.
+adb('push', '.github/smoke/order.png', '/sdcard/Pictures/order.png')
+adb('shell', 'content', 'call', '--uri', 'content://media/', '--method', 'scan_volume', '--arg', 'external_primary'); time.sleep(4)
+row = re.search(r'_id=(\d+)', adb('shell', 'content', 'query', '--uri', 'content://media/external/images/media', '--projection', '_id:_display_name'))
+if row:
+    print(adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity', '-a', 'android.intent.action.SEND', '-t', 'image/png', '--grant-read-uri-permission',
+        '--eu', 'android.intent.extra.STREAM', f'content://media/external/images/media/{row.group(1)}'), flush=True)
+    time.sleep(6); shot('15-reading'); time.sleep(45)
+shot('16-from-screenshot')
+
+# The town on the phone, then no connection at all.
+adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(3)
+tap_text('Вигляд карти'); time.sleep(3)
+tap_text('Зберегти:'); time.sleep(5)
+shot('17-saving'); time.sleep(100)
+shot('18-saved')
+adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable'); time.sleep(3)
+adb('shell', 'am', 'force-stop', PKG); time.sleep(2)
+adb('shell', 'cmd', 'uimode', 'night', 'yes'); time.sleep(2)
+adb('emu', 'geo', 'fix', '33.3860', '47.9110')
+adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(14)
+shot('19-offline')
+tap_text('Поїхали'); time.sleep(10)
+shot('20-offline-trip')
+adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable')
 
 with open(f'{out}/logcat.txt', 'w', encoding='utf-8') as f:
     f.write(adb('logcat', '-d', '-t', '3000'))
