@@ -110,16 +110,15 @@ tap_text('Об\'ємна'); time.sleep(12)
 shot('11-3d')
 tap_text('Вигляд карти'); time.sleep(3)
 tap_text('Докладна'); time.sleep(10)
-page(STATE)
 shot('12-detailed')
 tap_text('Ще'); time.sleep(2)
 tap_text('Зміна й гроші'); time.sleep(3)
 shot('13-shift')
 tap_text('Готово'); time.sleep(2)
 tap_text('Додати'); time.sleep(3)
-shot('13-add'); page(STATE)
+shot('13-add')
 tap_text('Назад'); time.sleep(4)
-shot('13-back'); page(STATE)
+shot('13-back')
 
 tap_text('Ще'); time.sleep(2)
 tap_text('Налаштування'); time.sleep(3)
@@ -134,9 +133,10 @@ adb('shell', 'content', 'call', '--uri', 'content://media/', '--method', 'scan_v
 row = re.search(r'_id=(\d+)', adb('shell', 'content', 'query', '--uri', 'content://media/external/images/media', '--projection', '_id:_display_name'))
 if row:
     print(adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity', '-a', 'android.intent.action.SEND', '-t', 'image/png', '--grant-read-uri-permission',
+        '-d', f'content://media/external/images/media/{row.group(1)}', # the grant of `am` covers only the data
         '--eu', 'android.intent.extra.STREAM', f'content://media/external/images/media/{row.group(1)}'), flush=True)
-    time.sleep(6); shot('15-reading'); page(STATE); time.sleep(45); page(STATE)
-shot('16-from-screenshot')
+    time.sleep(6); shot('15-reading'); time.sleep(45)
+shot('16-from-screenshot'); page(STATE)
 
 # The town on the phone, then no connection at all.
 adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(3)

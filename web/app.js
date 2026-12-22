@@ -483,9 +483,14 @@ function panel(title, body, foot, closed) {
   layer.hidden = false;
   onClose = closed || null;
 }
+// The WebView drops the picture of a map that was covered or in the background and does not ask for a new one.
+const redraw = () => { for (const ms of [0, 120, 500]) setTimeout(() => { if (view) view.map.triggerRepaint(); }, ms); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) redraw(); });
+window.addEventListener('resize', redraw);
 function closePanel() {
   if (layer.hidden) return;
   layer.hidden = true;
+  redraw();
   layer.replaceChildren();
   const fn = onClose;
   onClose = null;
