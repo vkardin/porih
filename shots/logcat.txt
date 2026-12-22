@@ -1,253 +1,229 @@
 --------- beginning of system
-12-22 08:49:28.270  3589  3623 I ActivityManager: Start proc 6497:com.google.android.gm/u0a141 for broadcast {com.google.android.gm/androidx.work.impl.background.systemalarm.RescheduleReceiver}
-12-22 08:49:28.424  3589  3602 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.vkardin.porih/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
-12-22 08:49:28.806  3589  3623 W ActivityManager: Slow operation: 119ms so far, now at startProcess: returned from zygote!
-12-22 08:49:28.812  3589  3623 W ActivityManager: Slow operation: 125ms so far, now at startProcess: done updating battery stats
-12-22 08:49:28.812  3589  3623 W ActivityManager: Slow operation: 125ms so far, now at startProcess: building log message
-12-22 08:49:28.812  3589  3623 I ActivityManager: Start proc 6522:io.github.vkardin.porih/u0a192 for next-top-activity {io.github.vkardin.porih/io.github.vkardin.porih.MainActivity}
-12-22 08:49:28.813  3589  3623 W ActivityManager: Slow operation: 125ms so far, now at startProcess: starting to update pids map
-12-22 08:49:28.889  3589  3623 W ActivityManager: Slow operation: 201ms so far, now at startProcess: done updating pids map
-12-22 08:49:29.195  3589  4523 W ActivityManager: Slow operation: 248ms so far, now at attachApplicationLocked: immediately before bindApplication
-12-22 08:49:29.198  3589  4523 W ActivityManager: Slow operation: 251ms so far, now at attachApplicationLocked: immediately after bindApplication
-12-22 08:49:29.198  3589  4523 W ActivityManager: Slow operation: 251ms so far, now at attachApplicationLocked: after updateLruProcessLocked
-12-22 08:49:29.302  3589  3623 I ActivityManager: Start proc 6543:com.google.android.settings.intelligence/u0a118 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.contextualcards.impl.JobBootBroadcastReceiver}
-12-22 08:49:29.770  3589  5262 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 6522
-12-22 08:49:30.215  3589  4397 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 6543
-12-22 08:49:30.517  3589  3645 E ActivityManager: Unable to freeze binder for 6543: -11
-12-22 08:49:30.519  3589  3623 W ActivityManager: Slow operation: 93ms so far, now at startProcess: returned from zygote!
-12-22 08:49:30.526  3589  3645 I ActivityManager: Killing 6543:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
-12-22 08:49:30.633  3589  3623 W ActivityManager: Slow operation: 207ms so far, now at startProcess: done updating battery stats
-12-22 08:49:30.633  3589  3623 W ActivityManager: Slow operation: 207ms so far, now at startProcess: building log message
-12-22 08:49:30.634  3589  3623 I ActivityManager: Start proc 6611:com.google.android.webview:webview_service/u0a134 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
-12-22 08:49:30.634  3589  3623 W ActivityManager: Slow operation: 208ms so far, now at startProcess: starting to update pids map
-12-22 08:49:30.634  3589  3623 W ActivityManager: Slow operation: 208ms so far, now at startProcess: done updating pids map
-12-22 08:49:30.673  3589  4523 W ActivityManager: finishReceiver: no app for android.os.BinderProxy@abe72a7
-12-22 08:49:30.673  3589  3623 I ActivityManager: Start proc 6622:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {io.github.vkardin.porih/org.chromium.content.app.SandboxedProcessService0:0}
-12-22 08:49:30.685  3589  3645 I ActivityManager: Killing 0:com.google.android.settings.intelligence/u0a118 (adj -10000): change com.google.android.settings.intelligence
-12-22 08:49:30.711  3589  3623 W ActivityManager: Slow operation: 56ms so far, now at startProcess: returned from zygote!
-12-22 08:49:30.941  3589  3623 W ActivityManager: ProcessRecord{9afac92 0:com.google.android.settings.intelligence/u0a118} start not valid, killing pid=6630, killedByAm=true;No entry in mProcessNames;pendingStart=false;
-12-22 08:49:30.973  3589  3623 W ActivityManager: Slow operation: 52ms so far, now at startProcess: returned from zygote!
-12-22 08:49:30.973  3589  3623 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating battery stats
-12-22 08:49:30.973  3589  3623 W ActivityManager: Slow operation: 52ms so far, now at startProcess: building log message
-12-22 08:49:30.973  3589  3623 I ActivityManager: Start proc 6663:com.google.android.settings.intelligence/u0a118 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.contextualcards.impl.JobBootBroadcastReceiver}
-12-22 08:49:30.973  3589  3623 W ActivityManager: Slow operation: 52ms so far, now at startProcess: starting to update pids map
-12-22 08:49:30.973  3589  3623 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating pids map
-12-22 08:49:31.001  3589  4523 W ActivityManager: No pending application record for pid 6630 (IApplicationThread android.app.IApplicationThread$Stub$Proxy@6984297); dropping process
-12-22 08:49:31.205  3589  5251 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99000. pid: 6622
-12-22 08:49:31.220  3589  4643 W ActivityManager: Slow operation: 53ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
-12-22 08:49:31.497  3589  4523 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 6611
-12-22 08:49:31.847  3589  5287 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 6663
-12-22 08:49:31.890  3589  3769 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10141. pid: 6497
-12-22 08:49:32.289  3589  3606 I ActivityManager: Finished processing BOOT_COMPLETED for u0
-12-22 08:49:32.305  3589  3623 W ActivityManager: Slow operation: 177ms so far, now at startProcess: returned from zygote!
-12-22 08:49:32.305  3589  3623 W ActivityManager: Slow operation: 177ms so far, now at startProcess: done updating battery stats
-12-22 08:49:32.305  3589  3623 W ActivityManager: Slow operation: 177ms so far, now at startProcess: building log message
-12-22 08:49:32.305  3589  3623 I ActivityManager: Start proc 6758:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
-12-22 08:49:32.305  3589  3623 W ActivityManager: Slow operation: 177ms so far, now at startProcess: starting to update pids map
-12-22 08:49:32.305  3589  3623 W ActivityManager: Slow operation: 177ms so far, now at startProcess: done updating pids map
+12-22 09:01:35.562  3752  4017 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.vkardin.porih/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-22 09:01:35.650  3752  3786 I ActivityManager: Start proc 6953:io.github.vkardin.porih/u0a192 for next-top-activity {io.github.vkardin.porih/io.github.vkardin.porih.MainActivity}
+12-22 09:01:36.276  3752  3786 W ActivityManager: Slow operation: 130ms so far, now at startProcess: returned from zygote!
+12-22 09:01:36.325  3752  4283 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 6953
+12-22 09:01:36.420  3752  3786 W ActivityManager: Slow operation: 274ms so far, now at startProcess: done updating battery stats
+12-22 09:01:36.420  3752  3786 W ActivityManager: Slow operation: 274ms so far, now at startProcess: building log message
+12-22 09:01:36.421  3752  3786 I ActivityManager: Start proc 6985:com.google.android.apps.messaging/u0a130 for content provider {com.google.android.apps.messaging/com.google.android.apps.messaging.settings.search.MessagesSearchIndexablesProvider}
+12-22 09:01:36.421  3752  3786 W ActivityManager: Slow operation: 274ms so far, now at startProcess: starting to update pids map
+12-22 09:01:36.421  3752  3786 W ActivityManager: Slow operation: 274ms so far, now at startProcess: done updating pids map
+12-22 09:01:36.491  3752  3786 W ActivityManager: Slow operation: 65ms so far, now at startProcess: done updating battery stats
+12-22 09:01:36.491  3752  3786 W ActivityManager: Slow operation: 65ms so far, now at startProcess: building log message
+12-22 09:01:36.491  3752  3786 I ActivityManager: Start proc 7008:com.android.emergency/u0a165 for content provider {com.android.emergency/com.android.emergency.EmergencySearchIndexablesProvider}
+12-22 09:01:36.491  3752  3786 W ActivityManager: Slow operation: 65ms so far, now at startProcess: starting to update pids map
+12-22 09:01:36.491  3752  3786 W ActivityManager: Slow operation: 65ms so far, now at startProcess: done updating pids map
+12-22 09:01:36.562  3752  3786 W ActivityManager: Slow operation: 97ms so far, now at startProcess: returned from zygote!
+12-22 09:01:36.589  3752  3786 W ActivityManager: Slow operation: 124ms so far, now at startProcess: done updating battery stats
+12-22 09:01:36.590  3752  3786 W ActivityManager: Slow operation: 125ms so far, now at startProcess: building log message
+12-22 09:01:36.590  3752  3786 I ActivityManager: Start proc 7010:com.google.android.gms.ui/u0a128 for content provider {com.google.android.gms/com.google.android.gms.app.search.GmsSearchIndexablesProvider}
+12-22 09:01:36.590  3752  3786 W ActivityManager: Slow operation: 125ms so far, now at startProcess: starting to update pids map
+12-22 09:01:36.590  3752  3786 W ActivityManager: Slow operation: 125ms so far, now at startProcess: done updating pids map
+12-22 09:01:36.590  3752  3786 W ActivityManager: Slow operation: 123ms so far, now at startProcess: asking zygote to start proc
+12-22 09:01:36.629  3752  3786 W ActivityManager: Slow operation: 163ms so far, now at startProcess: returned from zygote!
+12-22 09:01:36.630  3752  3786 W ActivityManager: Slow operation: 163ms so far, now at startProcess: done updating battery stats
+12-22 09:01:36.630  3752  3786 W ActivityManager: Slow operation: 163ms so far, now at startProcess: building log message
+12-22 09:01:36.630  3752  3786 I ActivityManager: Start proc 7014:com.google.android.healthconnect.controller/u0a170 for content provider {com.google.android.healthconnect.controller/com.android.healthconnect.controller.searchindexables.HealthConnectSearchIndexablesProvider}
+12-22 09:01:36.630  3752  3786 W ActivityManager: Slow operation: 163ms so far, now at startProcess: starting to update pids map
+12-22 09:01:36.630  3752  3786 W ActivityManager: Slow operation: 163ms so far, now at startProcess: done updating pids map
+12-22 09:01:36.630  3752  3786 W ActivityManager: Slow operation: 74ms so far, now at startProcess: asking zygote to start proc
+12-22 09:01:36.769  3752  3786 W ActivityManager: Slow operation: 214ms so far, now at startProcess: returned from zygote!
+12-22 09:01:36.815  3752  3786 W ActivityManager: Slow operation: 260ms so far, now at startProcess: done updating battery stats
+12-22 09:01:36.815  3752  3786 W ActivityManager: Slow operation: 260ms so far, now at startProcess: building log message
+12-22 09:01:36.815  3752  3786 I ActivityManager: Start proc 7020:com.google.android.marvin.talkback/u0a138 for content provider {com.google.android.marvin.talkback/com.google.android.accessibility.talkback.preference.search.TalkBackSearchIndexablesProvider}
+12-22 09:01:36.815  3752  3786 W ActivityManager: Slow operation: 260ms so far, now at startProcess: starting to update pids map
+12-22 09:01:36.815  3752  3786 W ActivityManager: Slow operation: 260ms so far, now at startProcess: done updating pids map
+12-22 09:01:37.017  3752  3786 W ActivityManager: Slow operation: 63ms so far, now at startProcess: done updating battery stats
+12-22 09:01:37.017  3752  3786 W ActivityManager: Slow operation: 63ms so far, now at startProcess: building log message
+12-22 09:01:37.017  3752  3786 I ActivityManager: Start proc 7054:com.google.android.webview:webview_service/u0a137 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-22 09:01:37.017  3752  3786 W ActivityManager: Slow operation: 63ms so far, now at startProcess: starting to update pids map
+12-22 09:01:37.017  3752  3786 W ActivityManager: Slow operation: 63ms so far, now at startProcess: done updating pids map
+12-22 09:01:37.199  3752  3786 I ActivityManager: Start proc 7091:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {io.github.vkardin.porih/org.chromium.content.app.SandboxedProcessService0:0}
 --------- beginning of main
-12-22 08:49:32.599  3589  3606 I ActivityTaskManager: Displayed io.github.vkardin.porih/.MainActivity for user 0: +4s212ms
-12-22 08:49:33.133  3589  4397 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 6758
-12-22 08:49:34.542  3589  4664 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<c0f0da com.google.android.apps.wellbeing.action.SCREEN_TURNING_OFF/u0,reasonCode:UNKNOWN,duration:20000,callingUid:10119>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
-12-22 08:49:38.536  3589  3623 I ActivityManager: Start proc 6947:com.android.emergency/u0a165 for content provider {com.android.emergency/com.android.emergency.EmergencySearchIndexablesProvider}
-12-22 08:49:38.596  3589  3623 W ActivityManager: Slow operation: 72ms so far, now at startProcess: returned from zygote!
-12-22 08:49:38.662  3589  3623 W ActivityManager: Slow operation: 138ms so far, now at startProcess: done updating battery stats
-12-22 08:49:38.662  3589  3623 W ActivityManager: Slow operation: 138ms so far, now at startProcess: building log message
-12-22 08:49:38.666  3589  3623 I ActivityManager: Start proc 6950:com.google.android.apps.messaging/u0a130 for content provider {com.google.android.apps.messaging/com.google.android.apps.messaging.settings.search.MessagesSearchIndexablesProvider}
-12-22 08:49:38.666  3589  3623 W ActivityManager: Slow operation: 142ms so far, now at startProcess: starting to update pids map
-12-22 08:49:38.666  3589  3623 W ActivityManager: Slow operation: 142ms so far, now at startProcess: done updating pids map
-12-22 08:49:38.666  3589  3623 W ActivityManager: Slow operation: 131ms so far, now at startProcess: asking zygote to start proc
-12-22 08:49:38.900  3589  3623 W ActivityManager: Slow operation: 365ms so far, now at startProcess: returned from zygote!
-12-22 08:49:38.900  3589  3623 W ActivityManager: Slow operation: 365ms so far, now at startProcess: done updating battery stats
-12-22 08:49:38.900  3589  3623 W ActivityManager: Slow operation: 365ms so far, now at startProcess: building log message
-12-22 08:49:38.900  3589  3623 I ActivityManager: Start proc 6958:com.google.android.gms.ui/u0a131 for content provider {com.google.android.gms/com.google.android.gms.accountsettings.content.SettingsSearchContentProvider}
-12-22 08:49:38.900  3589  3623 W ActivityManager: Slow operation: 365ms so far, now at startProcess: starting to update pids map
-12-22 08:49:38.900  3589  3623 W ActivityManager: Slow operation: 365ms so far, now at startProcess: done updating pids map
-12-22 08:49:38.900  3589  3623 W ActivityManager: Slow operation: 326ms so far, now at startProcess: asking zygote to start proc
-12-22 08:49:39.004  3589  3623 W ActivityManager: Slow operation: 430ms so far, now at startProcess: returned from zygote!
-12-22 08:49:39.039  3589  3623 W ActivityManager: Slow operation: 465ms so far, now at startProcess: done updating battery stats
-12-22 08:49:39.039  3589  3623 W ActivityManager: Slow operation: 465ms so far, now at startProcess: building log message
-12-22 08:49:39.039  3589  3623 I ActivityManager: Start proc 6964:com.google.android.healthconnect.controller/u0a189 for content provider {com.google.android.healthconnect.controller/com.android.healthconnect.controller.searchindexables.HealthConnectSearchIndexablesProvider}
-12-22 08:49:39.039  3589  3623 W ActivityManager: Slow operation: 465ms so far, now at startProcess: starting to update pids map
-12-22 08:49:39.039  3589  3623 W ActivityManager: Slow operation: 465ms so far, now at startProcess: done updating pids map
-12-22 08:49:39.039  3589  3623 W ActivityManager: Slow operation: 413ms so far, now at startProcess: asking zygote to start proc
-12-22 08:49:39.144  3589  3623 W ActivityManager: Slow operation: 518ms so far, now at startProcess: returned from zygote!
-12-22 08:49:39.144  3589  3623 W ActivityManager: Slow operation: 518ms so far, now at startProcess: done updating battery stats
-12-22 08:49:39.144  3589  3623 W ActivityManager: Slow operation: 518ms so far, now at startProcess: building log message
-12-22 08:49:39.144  3589  3623 I ActivityManager: Start proc 6988:com.google.android.marvin.talkback/u0a139 for content provider {com.google.android.marvin.talkback/com.google.android.accessibility.talkback.preference.search.TalkBackSearchIndexablesProvider}
-12-22 08:49:39.144  3589  3623 W ActivityManager: Slow operation: 518ms so far, now at startProcess: starting to update pids map
-12-22 08:49:39.144  3589  3623 W ActivityManager: Slow operation: 518ms so far, now at startProcess: done updating pids map
-12-22 08:49:39.701  3589  5261 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10189. pid: 6964
-12-22 08:49:39.735  3589  5259 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10165. pid: 6947
-12-22 08:49:39.917  3589  4810 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10139. pid: 6988
-12-22 08:49:40.160  3589  5260 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 6958
-12-22 08:49:40.283  3589  5258 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 6950
-12-22 08:49:40.727  6522  6522 I chromium: [INFO:CONSOLE(0)] "Access to fetch at 'https://porih-base.skirchak-vlad.workers.dev/near?lon=33.38&lat=47.91' from origin 'https://appassets.androidplatform.net' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. If an opaque response serves your needs, set the request's mode to 'no-cors' to fetch the resource with CORS disabled.", source: https://appassets.androidplatform.net/web/index.html (0)
-12-22 08:49:41.503  6522  6522 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/96d3461b-cd47-458e-8945-11d1dc85d652 (1)
-12-22 08:49:41.509  6522  6522 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/96d3461b-cd47-458e-8945-11d1dc85d652 (1)
-12-22 08:49:41.509  6522  6522 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/96d3461b-cd47-458e-8945-11d1dc85d652 (1)
-12-22 08:49:41.722  3589  3621 W ActivityManager: SLOW OOM ADJ: 261ms for pid 6076 = 925
-12-22 08:49:41.726  3589  4810 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10130; uidState: CEM ; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_FGS_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
-12-22 08:49:41.746  3589  3602 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
-12-22 08:49:41.935  3589  5253 I ActivityTaskManager: START u0 {act=android.intent.action.SEND typ=text/plain flg=0x10000000 cmp=io.github.vkardin.porih/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
-12-22 08:49:55.540  3589  3623 I ActivityManager: Start proc 7319:com.google.android.apps.messaging:rcs/u0a130 for broadcast {com.google.android.apps.messaging/com.google.android.ims.receiver.ProvisioningEventReceiver}
-12-22 08:49:55.880  3589  4923 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 7319
-12-22 08:49:56.709  3589  5258 I ActivityTaskManager: START u0 {act=android.intent.action.SEND typ=text/plain flg=0x10000000 cmp=io.github.vkardin.porih/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
-12-22 08:50:06.337  3589  3623 I ActivityManager: Start proc 7490:com.google.android.googlequicksearchbox/u0a132 for broadcast {com.google.android.googlequicksearchbox/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
-12-22 08:50:06.752  3589  5261 W ActivityManager: Receiver with filter android.content.IntentFilter@f51714b already registered for pid 7490, callerPackage is com.google.android.googlequicksearchbox
-12-22 08:50:07.184  3589  5261 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10132. pid: 7490
-12-22 08:50:07.369  6522  6522 I chromium: [INFO:CONSOLE(871)] "alerts: watching 3 areas", source: https://appassets.androidplatform.net/web/app.js (871)
-12-22 08:50:07.688  3589  3670 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
-12-22 08:50:10.622  3589  3653 I ActivityTaskManager: Activity reported stop, but no longer stopping: ActivityRecord{9abb93e u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6} STOPPED
-12-22 08:50:11.551   132   132 I lowmemorykiller: lmkd data connection established
-12-22 08:50:11.582   132   132 I lowmemorykiller: Using psi monitors for memory pressure detection
-12-22 08:50:11.582   132   132 I lowmemorykiller: Properties reinitilized
-12-22 08:50:11.583  7645  7645 I lowmemorykiller: lmkd updated properties successfully
-12-22 08:50:11.583   132   132 I lowmemorykiller: lmkd data connection dropped
-12-22 08:50:11.583   132   132 I lowmemorykiller: closing lmkd data connection
-12-22 08:50:18.082  3589  3623 W ActivityManager: Slow operation: 102ms so far, now at startProcess: returned from zygote!
-12-22 08:50:18.091  3589  3623 W ActivityManager: Slow operation: 112ms so far, now at startProcess: done updating battery stats
-12-22 08:50:18.092  3589  3623 W ActivityManager: Slow operation: 112ms so far, now at startProcess: building log message
-12-22 08:50:18.092  3589  3623 I ActivityManager: Start proc 7752:com.google.android.webview/u0a134 for broadcast {com.google.android.webview/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
-12-22 08:50:18.092  3589  3623 W ActivityManager: Slow operation: 113ms so far, now at startProcess: starting to update pids map
-12-22 08:50:18.092  3589  3623 W ActivityManager: Slow operation: 113ms so far, now at startProcess: done updating pids map
-12-22 08:50:18.447  3589  5260 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 7752
-12-22 08:50:19.524  6522  6522 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 499, 127744-127999. Rendering codepoint U+1F393 locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:50:19.665  6522  6522 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6AA locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:50:19.676  6522  6522 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6D2 locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:50:19.676  6522  6522 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6A6 locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:50:20.077  3589  5263 W ActivityManager: Unable to start service Intent { act=android.settings.hats.START_SERVICE pkg=com.google.android.settings.intelligence (has extras) } U=0: not found
-12-22 08:50:20.093  6522  6522 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 501, 128256-128511. Rendering codepoint U+1F527 locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:50:20.101  3589  3645 I ActivityManager: Killing 6663:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
-12-22 08:50:20.107  3589  3645 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 1000ms for connection
-12-22 08:50:20.107  3589  3645 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 11000ms for connection
-12-22 08:50:20.107  3589  3645 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 21000ms for connection
-12-22 08:50:21.114  3589  3623 I ActivityManager: Start proc 7797:com.google.android.settings.intelligence/u0a118 for service {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.routines.impl.ComputeNewInferencesJobService}
-12-22 08:50:21.389  3589  5262 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 7797
-12-22 08:50:21.838  3589  5262 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE pkg=com.android.vending } U=0: not found
-12-22 08:50:31.224  3589  5252 I ActivityManager: Process com.google.android.gms (pid 4728) has died: fg  BFGS
-12-22 08:50:31.273  3589  5252 W ActivityManager: Exception when unbinding service com.google.android.gms/.chimera.PersistentApiService
-12-22 08:50:31.273  3589  5252 W ActivityManager: android.os.DeadObjectException
-12-22 08:50:31.273  3589  5252 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
-12-22 08:50:31.273  3589  5252 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
-12-22 08:50:31.273  3589  5252 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
-12-22 08:50:31.273  3589  5252 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
-12-22 08:50:31.273  3589  5252 W ActivityManager: 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:6432)
-12-22 08:50:31.273  3589  5252 W ActivityManager: 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:12989)
-12-22 08:50:31.273  3589  5252 W ActivityManager: 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3338)
-12-22 08:50:31.273  3589  5252 W ActivityManager: 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3453)
-12-22 08:50:31.273  3589  5252 W ActivityManager: 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1583)
-12-22 08:50:31.273  3589  5252 W ActivityManager: 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:319)
-12-22 08:50:31.273  3589  5252 W ActivityManager: 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:704)
-12-22 08:50:31.275  3589  5252 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 1000ms for start-requested
-12-22 08:50:31.275  3589  5252 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 10999ms for connection
-12-22 08:50:31.275  3589  5252 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.icing.service.AppIndexingService in 20999ms for connection
-12-22 08:50:31.275  3589  5252 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 30999ms for start-requested
-12-22 08:50:31.275  3589  5252 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 40999ms for connection
-12-22 08:50:31.275  3589  5252 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.wallet.service.PaymentService in 50999ms for connection
-12-22 08:50:31.275  3589  5252 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.icing.service.IndexService in 60999ms for connection
-12-22 08:50:31.278  3589  5261 I ActivityManager: Process com.google.android.gms.persistent (pid 4288) has died: fg  BFGS
-12-22 08:50:31.279  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 70995ms for start-requested
-12-22 08:50:31.279  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 80995ms for start-requested
-12-22 08:50:31.279  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 90995ms for start-requested
-12-22 08:50:31.279  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 100995ms for connection
-12-22 08:50:31.279  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 110995ms for start-requested
-12-22 08:50:31.279  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 120995ms for start-requested
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 130995ms for start-requested
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 140994ms for start-requested
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.reporting.service.ReportingAndroidService in 150994ms for connection
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 160994ms for connection
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 170994ms for connection
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.account.authenticator.GoogleAccountAuthenticatorService in 180994ms for connection
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 190994ms for connection
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.fido.fido2.pollux.CableAuthenticatorService in 200994ms for start-requested
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 210994ms for start-requested
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 220994ms for start-requested
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 230994ms for start-requested
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 240994ms for start-requested
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 250994ms for start-requested
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 260994ms for start-requested
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 270994ms for connection
-12-22 08:50:31.280  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 280994ms for start-requested
-12-22 08:50:31.281  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 290994ms for start-requested
-12-22 08:50:31.281  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 300993ms for connection
-12-22 08:50:31.281  3589  5261 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 310993ms for connection
-12-22 08:50:31.311  3589  3623 I ActivityManager: Start proc 7988:com.google.android.gms.persistent/u0a131 for service {com.google.android.gms/com.google.android.gms.chimera.PersistentBoundBrokerService}
-12-22 08:50:31.323  3589  3622 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 951ms for other
-12-22 08:50:31.323  3589  3622 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 10951ms for other
-12-22 08:50:31.324  3589  3622 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 20951ms for other
-12-22 08:50:31.324  3589  3622 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 30951ms for other
-12-22 08:50:31.324  3589  3622 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.wallet.service.PaymentService in 40951ms for other
-12-22 08:50:31.324  3589  3622 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.icing.service.IndexService in 50951ms for other
-12-22 08:50:31.476  3589  5261 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 7988
-12-22 08:50:31.724  3589  3623 I ActivityManager: Start proc 8061:com.google.android.gms/u0a131 for service {com.google.android.gms/com.google.android.gms.checkin.CheckinApiService}
-12-22 08:50:31.965  3589  3884 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 8061
-12-22 08:50:32.997  3589  5253 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
-12-22 08:50:32.997  3589  5253 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@354e926
-12-22 08:50:33.139  3589  5287 I ActivityManager: Process com.google.android.gms.ui (pid 6958) has died: fg  SVC 
-12-22 08:50:33.139  3589  5287 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 1000ms for start-requested
-12-22 08:50:34.153  3589  3623 I ActivityManager: Start proc 8267:com.google.android.gms.ui/u0a131 for service {com.google.android.gms/com.google.android.gms.chimera.UiIntentOperationService}
-12-22 08:50:34.306  3589  3653 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 8267
-12-22 08:50:43.299  3589  4643 I ActivityManager: Background started FGS: Allowed [callingPackage: io.github.vkardin.porih; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=io.github.vkardin.porih/.TripService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindService:false]
-12-22 08:50:44.911  6522  6522 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 499, 127744-127999. Rendering codepoint U+1F3EC locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:50:44.912  6522  6522 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6A7 locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:50:44.913  3589  3670 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
-12-22 08:50:45.064  6522  6522 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6E1 locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:50:53.949  3589  3607 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
-12-22 08:51:27.347  3589  3768 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.vkardin.porih/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
-12-22 08:52:12.917  6522  6522 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 500, 128000-128255. Rendering codepoint U+1F46E locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:52:12.924  6522  6522 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/96d3461b-cd47-458e-8945-11d1dc85d652 (1)
-12-22 08:52:12.929  6522  6522 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/96d3461b-cd47-458e-8945-11d1dc85d652 (1)
-12-22 08:52:12.929  6522  6522 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/96d3461b-cd47-458e-8945-11d1dc85d652 (1)
-12-22 08:52:32.296  6522  6522 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/96d3461b-cd47-458e-8945-11d1dc85d652 (1)
-12-22 08:52:32.305  6522  6522 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/96d3461b-cd47-458e-8945-11d1dc85d652 (1)
-12-22 08:52:32.306  6522  6522 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/96d3461b-cd47-458e-8945-11d1dc85d652 (1)
-12-22 08:52:59.476  3589  5285 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10143; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:UID_VISIBLE; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
-12-22 08:53:26.856   132   132 I lowmemorykiller: lmkd data connection established
-12-22 08:53:26.890   132   132 I lowmemorykiller: Using psi monitors for memory pressure detection
-12-22 08:53:26.890   132   132 I lowmemorykiller: Properties reinitilized
-12-22 08:53:26.891  9350  9350 I lowmemorykiller: lmkd updated properties successfully
-12-22 08:53:26.891   132   132 I lowmemorykiller: lmkd data connection dropped
-12-22 08:53:26.891   132   132 I lowmemorykiller: closing lmkd data connection
-12-22 08:53:27.237  3589  4523 I ActivityTaskManager: Activity reported stop, but no longer stopping: ActivityRecord{9abb93e u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6} STOPPED
-12-22 08:53:31.001  3589  5285 I ActivityTaskManager: START u0 {act=android.intent.action.SEND typ=image/png flg=0x10000001 cmp=io.github.vkardin.porih/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
-12-22 08:54:22.653  3589  4923 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.vkardin.porih/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
-12-22 08:56:19.385  3589  5252 I ActivityManager: Process com.google.android.bluetooth (pid 3950) has died: fg  SVC 
-12-22 08:56:21.473  3589  5263 I ActivityManager: Force stopping io.github.vkardin.porih appid=10192 user=0: from pid 9582
-12-22 08:56:21.474  3589  5263 I ActivityManager: Killing 6522:io.github.vkardin.porih/u0a192 (adj 0): stop io.github.vkardin.porih due to from pid 9582
-12-22 08:56:21.476  3589  5263 I ActivityManager: Killing 6622:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
-12-22 08:56:21.479  3589  5263 W ActivityTaskManager: Force removing ActivityRecord{927448a u0 io.github.vkardin.porih/.MainActivity t7 f}}: app died, no saved state
-12-22 08:56:21.970  3589  3609 W ActivityManager: setHasOverlayUi called on unknown pid: 6522
-12-22 08:56:23.570  3589  5253 I ActivityTaskManager: Config changes=200 {1.0 310mcc260mnc [uk_UA] ldltr sw411dp w411dp h842dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.61 fontWeightAdjustment=0}
-12-22 08:56:23.573  3589  5253 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [uk_UA] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.61 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
-12-22 08:56:23.762  3589  4020 I ActivityTaskManager: Config changes=20000400 {1.0 310mcc260mnc [uk_UA] ldltr sw411dp w411dp h866dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.126 fontWeightAdjustment=0}
-12-22 08:56:23.767  3589  4020 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [uk_UA] ldltr sw411dp w411dp h842dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.126 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
-12-22 08:56:23.864  3589  4643 I ActivityTaskManager: Config changes=20000400 {1.0 310mcc260mnc [uk_UA] ldltr sw411dp w411dp h842dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.191 fontWeightAdjustment=0}
-12-22 08:56:23.873  3589  4643 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [uk_UA] ldltr sw411dp w411dp h866dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.191 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
-12-22 08:56:25.687  3589  4923 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.vkardin.porih/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
-12-22 08:56:25.707  3589  3623 I ActivityManager: Start proc 9616:io.github.vkardin.porih/u0a192 for next-top-activity {io.github.vkardin.porih/io.github.vkardin.porih.MainActivity}
-12-22 08:56:26.108  3589  4923 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 9616
-12-22 08:56:26.220  3589  3623 I ActivityManager: Start proc 9644:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {io.github.vkardin.porih/org.chromium.content.app.SandboxedProcessService0:0}
-12-22 08:56:26.243  3589  5262 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99001. pid: 9644
-12-22 08:56:26.256  9616  9657 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
-12-22 08:56:26.699  3589  3606 I ActivityTaskManager: Displayed io.github.vkardin.porih/.MainActivity for user 0: +1s18ms
-12-22 08:56:29.866  9616  9616 I chromium: [INFO:CONSOLE(42)] "Error: AJAXError: Failed to fetch (0): https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:56:30.174  9616  9616 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/a4bb43c3-c62a-4c81-81e0-00e8080f1b8e (1)
-12-22 08:56:30.175  9616  9616 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/a4bb43c3-c62a-4c81-81e0-00e8080f1b8e (1)
-12-22 08:56:30.175  9616  9616 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/a4bb43c3-c62a-4c81-81e0-00e8080f1b8e (1)
-12-22 08:56:30.560  9616  9616 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 39, 9984-10239. Rendering codepoint U+2713 locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:56:32.274  9616  9616 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 2, 512-767. Rendering codepoint U+02BC locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:56:32.278  9616  9616 I chromium: [INFO:CONSOLE(874)] "alerts: Cannot read properties of null (reading 'states')", source: https://appassets.androidplatform.net/web/app.js (874)
-12-22 08:56:45.251  3589  3768 I ActivityManager: Background started FGS: Allowed [callingPackage: io.github.vkardin.porih; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=io.github.vkardin.porih/.TripService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindService:false]
-12-22 08:56:47.294  9616  9616 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6A7 locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:56:47.295  9616  9616 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6D2 locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:56:47.295  9616  9616 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6AA locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:56:47.596  9616  9616 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 499, 127744-127999. Rendering codepoint U+1F393 locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:56:47.716  9616  9616 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 39, 9984-10239. Rendering codepoint U+271A locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:56:47.891  9616  9616 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 501, 128256-128511. Rendering codepoint U+1F527 locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
-12-22 08:56:55.716  3589  3623 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
-12-22 08:56:55.717  3589  3623 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating battery stats
-12-22 08:56:55.717  3589  3623 W ActivityManager: Slow operation: 52ms so far, now at startProcess: building log message
-12-22 08:56:55.717  3589  3623 I ActivityManager: Start proc 9811:com.google.android.bluetooth/1002 for service {com.google.android.bluetooth/com.android.bluetooth.btservice.AdapterService}
-12-22 08:56:55.717  3589  3623 W ActivityManager: Slow operation: 52ms so far, now at startProcess: starting to update pids map
-12-22 08:56:55.717  3589  3623 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating pids map
+12-22 09:01:37.406  6953  7097 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.vkardin.porih/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-22 09:01:37.406  6953  7097 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-22 09:01:37.412  6953  7097 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.vkardin.porih/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-22 09:01:37.412  6953  7097 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-22 09:01:37.503  3752  4283 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 6985
+12-22 09:01:37.803  3752  3924 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10170. pid: 7014
+12-22 09:01:37.896  3752  5782 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99000. pid: 7091
+12-22 09:01:37.961  3752  5782 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10165. pid: 7008
+12-22 09:01:38.027  3752  4450 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10138. pid: 7020
+12-22 09:01:38.073  3752  4457 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10128. pid: 7010
+12-22 09:01:38.484  3752  4456 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10137. pid: 7054
+12-22 09:01:38.610  3752  3769 I ActivityTaskManager: Displayed io.github.vkardin.porih/.MainActivity for user 0: +3s177ms
+12-22 09:01:38.677  3752  4283 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10130; uidState: CEM ; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_FGS_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-22 09:01:38.773  3752  3786 W ActivityManager: Slow operation: 106ms so far, now at startProcess: returned from zygote!
+12-22 09:01:38.793  3752  3786 W ActivityManager: Slow operation: 125ms so far, now at startProcess: done updating battery stats
+12-22 09:01:38.793  3752  3786 W ActivityManager: Slow operation: 125ms so far, now at startProcess: building log message
+12-22 09:01:38.793  3752  3786 I ActivityManager: Start proc 7230:com.google.android.webview:webview_apk/u0a137 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-22 09:01:38.793  3752  3786 W ActivityManager: Slow operation: 125ms so far, now at startProcess: starting to update pids map
+12-22 09:01:38.793  3752  3786 W ActivityManager: Slow operation: 125ms so far, now at startProcess: done updating pids map
+12-22 09:01:38.812  3752  4283 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-22 09:01:39.350  3752  4457 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10137. pid: 7230
+12-22 09:01:39.361  3752  4453 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10120; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<4ca549a com.google.android.apps.wellbeing.action.SCREEN_TURNING_OFF/u0,reasonCode:UNKNOWN,duration:20000,callingUid:10120>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-22 09:01:43.200  6953  6953 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/f7f137eb-2158-4969-b01a-a9fcb8de3573 (1)
+12-22 09:01:43.200  6953  6953 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/f7f137eb-2158-4969-b01a-a9fcb8de3573 (1)
+12-22 09:01:43.204  6953  6953 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/f7f137eb-2158-4969-b01a-a9fcb8de3573 (1)
+12-22 09:01:43.339  6953  6953 I chromium: [INFO:CONSOLE(0)] "Access to fetch at 'https://porih-base.skirchak-vlad.workers.dev/near?lon=33.38&lat=47.91' from origin 'https://appassets.androidplatform.net' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. If an opaque response serves your needs, set the request's mode to 'no-cors' to fetch the resource with CORS disabled.", source: https://appassets.androidplatform.net/web/index.html (0)
+12-22 09:01:45.716  6953  6953 I chromium: [INFO:CONSOLE(871)] "alerts: watching 3 areas", source: https://appassets.androidplatform.net/web/app.js (871)
+12-22 09:01:48.502  3752  3765 I ActivityTaskManager: START u0 {act=android.intent.action.SEND typ=text/plain flg=0x10000000 cmp=io.github.vkardin.porih/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-22 09:01:52.780  3752  3786 I ActivityManager: Start proc 7572:com.google.android.apps.messaging:rcs/u0a130 for broadcast {com.google.android.apps.messaging/com.google.android.ims.receiver.ProvisioningEventReceiver}
+12-22 09:01:53.172  3752  3780 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 7572
+12-22 09:01:59.738  3752  3786 I ActivityManager: Start proc 7717:com.google.android.googlequicksearchbox/u0a132 for broadcast {com.google.android.googlequicksearchbox/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-22 09:02:00.009  3752  4459 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10132. pid: 7717
+12-22 09:02:03.077  3752  3765 I ActivityTaskManager: Activity reported stop, but no longer stopping: ActivityRecord{d221191 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t9} STOPPED
+12-22 09:02:03.398  3752  4458 I ActivityTaskManager: START u0 {act=android.intent.action.SEND typ=text/plain flg=0x10000000 cmp=io.github.vkardin.porih/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-22 09:02:04.668   133   133 I lowmemorykiller: lmkd data connection established
+12-22 09:02:04.704   133   133 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-22 09:02:04.704   133   133 I lowmemorykiller: Properties reinitilized
+12-22 09:02:04.706  7871  7871 I lowmemorykiller: lmkd updated properties successfully
+12-22 09:02:04.706   133   133 I lowmemorykiller: lmkd data connection dropped
+12-22 09:02:04.706   133   133 I lowmemorykiller: closing lmkd data connection
+12-22 09:02:12.024  3752  5362 I ActivityManager: Process com.google.android.gms (pid 4776) has died: fg  BFGS
+12-22 09:02:12.044  3752  5362 W ActivityManager: Exception when unbinding service com.google.android.gms/.chimera.PersistentApiService
+12-22 09:02:12.044  3752  5362 W ActivityManager: android.os.DeadObjectException
+12-22 09:02:12.044  3752  5362 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-22 09:02:12.044  3752  5362 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-22 09:02:12.044  3752  5362 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
+12-22 09:02:12.044  3752  5362 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
+12-22 09:02:12.044  3752  5362 W ActivityManager: 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:6432)
+12-22 09:02:12.044  3752  5362 W ActivityManager: 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:12989)
+12-22 09:02:12.044  3752  5362 W ActivityManager: 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3338)
+12-22 09:02:12.044  3752  5362 W ActivityManager: 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3453)
+12-22 09:02:12.044  3752  5362 W ActivityManager: 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1583)
+12-22 09:02:12.044  3752  5362 W ActivityManager: 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:319)
+12-22 09:02:12.044  3752  5362 W ActivityManager: 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:704)
+12-22 09:02:12.046  3752  5362 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.icing.service.AppIndexingService in 1000ms for connection
+12-22 09:02:12.046  3752  5362 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 11000ms for start-requested
+12-22 09:02:12.046  3752  5362 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 21000ms for connection
+12-22 09:02:12.046  3752  5362 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.icing.service.IndexService in 31000ms for connection
+12-22 09:02:12.046  3752  5362 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.wallet.service.PaymentService in 41000ms for connection
+12-22 09:02:12.046  3752  5362 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 50999ms for connection
+12-22 09:02:12.046  3752  5362 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 60999ms for start-requested
+12-22 09:02:12.061  3752  4447 I ActivityManager: Process com.google.android.gms.persistent (pid 4484) has died: fg  BFGS
+12-22 09:02:12.068  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 70977ms for connection
+12-22 09:02:12.068  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 80977ms for start-requested
+12-22 09:02:12.068  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 90977ms for connection
+12-22 09:02:12.068  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.account.authenticator.GoogleAccountAuthenticatorService in 100977ms for connection
+12-22 09:02:12.068  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 110977ms for start-requested
+12-22 09:02:12.068  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.fido.fido2.pollux.CableAuthenticatorService in 120977ms for start-requested
+12-22 09:02:12.068  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.reporting.service.ReportingAndroidService in 130977ms for connection
+12-22 09:02:12.068  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 140977ms for connection
+12-22 09:02:12.068  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 150977ms for start-requested
+12-22 09:02:12.068  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 160977ms for start-requested
+12-22 09:02:12.069  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 170977ms for start-requested
+12-22 09:02:12.069  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.presencemanager.service.PresenceManagerPresenceReportService in 180977ms for start-requested
+12-22 09:02:12.070  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 190976ms for connection
+12-22 09:02:12.070  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 200976ms for start-requested
+12-22 09:02:12.070  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 210976ms for start-requested
+12-22 09:02:12.070  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 220976ms for start-requested
+12-22 09:02:12.070  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 230976ms for start-requested
+12-22 09:02:12.070  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 240975ms for start-requested
+12-22 09:02:12.070  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 250975ms for start-requested
+12-22 09:02:12.070  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 260975ms for connection
+12-22 09:02:12.070  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 270975ms for start-requested
+12-22 09:02:12.070  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 280975ms for start-requested
+12-22 09:02:12.070  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 290975ms for connection
+12-22 09:02:12.071  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 300974ms for start-requested
+12-22 09:02:12.071  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 310974ms for connection
+12-22 09:02:12.071  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 320974ms for start-requested
+12-22 09:02:12.114  3752  3786 I ActivityManager: Start proc 7938:com.google.android.gms.persistent/u0a128 for service {com.google.android.gms/com.google.android.gms.chimera.PersistentBoundBrokerService}
+12-22 09:02:12.167  3752  3785 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.icing.service.AppIndexingService in 879ms for other
+12-22 09:02:12.167  3752  3785 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 10879ms for other
+12-22 09:02:12.167  3752  3785 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 20879ms for other
+12-22 09:02:12.167  3752  3785 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.icing.service.IndexService in 30879ms for other
+12-22 09:02:12.167  3752  3785 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.wallet.service.PaymentService in 40879ms for other
+12-22 09:02:12.167  3752  3785 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 50879ms for other
+12-22 09:02:12.167  3752  3785 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 60879ms for other
+12-22 09:02:12.437  3752  5362 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10128. pid: 7938
+12-22 09:02:12.499  3752  3786 I ActivityManager: Start proc 7987:com.google.android.gms/u0a128 for service {com.google.android.gms/com.google.android.gms.checkin.CheckinApiService}
+12-22 09:02:12.595  3752  3766 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10128. pid: 7987
+12-22 09:02:13.206  3752  4447 I ActivityManager: Process com.google.android.gms.ui (pid 7010) has died: fg  SVC 
+12-22 09:02:13.207  3752  4447 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 1000ms for start-requested
+12-22 09:02:13.824  3752  4445 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+12-22 09:02:13.828  3752  5782 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@83e11f6
+12-22 09:02:14.217  3752  3786 I ActivityManager: Start proc 8157:com.google.android.gms.ui/u0a128 for service {com.google.android.gms/com.google.android.gms.chimera.UiIntentOperationService}
+12-22 09:02:14.346  3752  4017 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10128. pid: 8157
+12-22 09:02:22.976  3752  3786 I ActivityManager: Start proc 8299:com.google.android.webview/u0a137 for broadcast {com.google.android.webview/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-22 09:02:23.056  3752  4457 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10137. pid: 8299
+12-22 09:02:24.940  3752  4189 W ActivityManager: Unable to start service Intent { act=android.settings.hats.START_SERVICE pkg=com.google.android.settings.intelligence (has extras) } U=0: not found
+12-22 09:02:25.185  3752  3808 E ActivityManager: Unable to freeze binder for 6805: -11
+12-22 09:02:25.261  3752  3808 I ActivityManager: Killing 6805:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+12-22 09:02:25.266  3752  3808 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 1000ms for connection
+12-22 09:02:25.266  3752  3808 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 11000ms for connection
+12-22 09:02:25.266  3752  3808 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 21000ms for connection
+12-22 09:02:25.713  6953  6953 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 499, 127744-127999. Rendering codepoint U+1F393 locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:02:25.766  6953  6953 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6AA locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:02:25.773  6953  6953 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6D2 locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:02:25.774  6953  6953 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6A6 locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:02:25.782  6953  6953 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 501, 128256-128511. Rendering codepoint U+1F527 locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:02:26.332  3752  3786 W ActivityManager: Slow operation: 63ms so far, now at startProcess: returned from zygote!
+12-22 09:02:26.332  3752  3786 W ActivityManager: Slow operation: 63ms so far, now at startProcess: done updating battery stats
+12-22 09:02:26.332  3752  3786 W ActivityManager: Slow operation: 63ms so far, now at startProcess: building log message
+12-22 09:02:26.332  3752  3786 I ActivityManager: Start proc 8387:com.google.android.settings.intelligence/u0a118 for service {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.routines.impl.ComputeNewInferencesJobService}
+12-22 09:02:26.332  3752  3786 W ActivityManager: Slow operation: 63ms so far, now at startProcess: starting to update pids map
+12-22 09:02:26.333  3752  3786 W ActivityManager: Slow operation: 63ms so far, now at startProcess: done updating pids map
+12-22 09:02:26.773  3752  4458 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 8387
+12-22 09:02:26.987  3752  3833 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+12-22 09:02:27.307  3752  5782 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE pkg=com.android.vending } U=0: not found
+12-22 09:02:49.641  3752  4017 I ActivityManager: Background started FGS: Allowed [callingPackage: io.github.vkardin.porih; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=io.github.vkardin.porih/.TripService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-22 09:02:51.003  6953  6953 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 499, 127744-127999. Rendering codepoint U+1F3EC locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:02:51.032  6953  6953 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6A7 locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:02:51.097  6953  6953 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6E1 locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:02:59.930  3752  3770 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
+12-22 09:03:33.241  3752  5782 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.vkardin.porih/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
+12-22 09:04:21.578  6953  6953 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 500, 128000-128255. Rendering codepoint U+1F46E locally instead. Error: HTTP 404", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:04:21.620  6953  6953 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/f7f137eb-2158-4969-b01a-a9fcb8de3573 (1)
+12-22 09:04:21.621  6953  6953 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/f7f137eb-2158-4969-b01a-a9fcb8de3573 (1)
+12-22 09:04:21.621  6953  6953 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/f7f137eb-2158-4969-b01a-a9fcb8de3573 (1)
+12-22 09:04:40.852  6953  6953 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/f7f137eb-2158-4969-b01a-a9fcb8de3573 (1)
+12-22 09:04:40.852  6953  6953 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/f7f137eb-2158-4969-b01a-a9fcb8de3573 (1)
+12-22 09:04:40.852  6953  6953 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/f7f137eb-2158-4969-b01a-a9fcb8de3573 (1)
+12-22 09:05:07.616  3752  4460 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10140; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:UID_VISIBLE; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-22 09:05:42.217  3752  5616 I ActivityTaskManager: START u0 {act=android.intent.action.SEND typ=image/png flg=0x10000001 cmp=io.github.vkardin.porih/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-22 09:05:42.245  6953  9342 W Porih   : picture: java.lang.SecurityException: io.github.vkardin.porih has no access to content://media/external/images/media/1000000018
+12-22 09:06:22.671   133   133 I lowmemorykiller: lmkd data connection established
+12-22 09:06:22.704   133   133 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-22 09:06:22.704   133   133 I lowmemorykiller: Properties reinitilized
+12-22 09:06:22.704  9386  9386 I lowmemorykiller: lmkd updated properties successfully
+12-22 09:06:22.704   133   133 I lowmemorykiller: lmkd data connection dropped
+12-22 09:06:22.704   133   133 I lowmemorykiller: closing lmkd data connection
+12-22 09:06:22.945  3752  5616 I ActivityTaskManager: Activity reported stop, but no longer stopping: ActivityRecord{d221191 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t9} STOPPED
+12-22 09:06:33.996  3752  3765 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.vkardin.porih/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-22 09:08:29.769  3752  3786 I ActivityManager: Start proc 9515:com.android.carrierdefaultapp/u0a106 for broadcast {com.android.carrierdefaultapp/com.android.carrierdefaultapp.CarrierDefaultBroadcastReceiver}
+12-22 09:08:29.897  3752  4457 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10106. pid: 9515
+12-22 09:08:30.674  3752  4452 I ActivityManager: Process com.google.android.bluetooth (pid 4100) has died: fg  SVC 
+12-22 09:08:32.772  3752  4448 I ActivityManager: Force stopping io.github.vkardin.porih appid=10192 user=0: from pid 9594
+12-22 09:08:32.775  3752  4448 I ActivityManager: Killing 6953:io.github.vkardin.porih/u0a192 (adj 0): stop io.github.vkardin.porih due to from pid 9594
+12-22 09:08:32.776  3752  4448 I ActivityManager: Killing 7091:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+12-22 09:08:32.778  3752  4448 W ActivityTaskManager: Force removing ActivityRecord{61b0717 u0 io.github.vkardin.porih/.MainActivity t10 f}}: app died, no saved state
+12-22 09:08:33.144  3752  3772 W ActivityManager: setHasOverlayUi called on unknown pid: 6953
+12-22 09:08:34.852  3752  4448 I ActivityTaskManager: Config changes=200 {1.0 310mcc260mnc [uk_UA] ldltr sw411dp w411dp h842dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.86 fontWeightAdjustment=0}
+12-22 09:08:34.854  3752  4448 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [uk_UA] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.86 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-22 09:08:34.957  3752  3925 I ActivityTaskManager: Config changes=20000400 {1.0 310mcc260mnc [uk_UA] ldltr sw411dp w411dp h866dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.150 fontWeightAdjustment=0}
+12-22 09:08:34.959  3752  3925 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [uk_UA] ldltr sw411dp w411dp h842dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.150 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-22 09:08:35.125  3752  3765 I ActivityTaskManager: Config changes=20000400 {1.0 310mcc260mnc [uk_UA] ldltr sw411dp w411dp h842dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.214 fontWeightAdjustment=0}
+12-22 09:08:35.126  3752  3765 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [uk_UA] ldltr sw411dp w411dp h866dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.214 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-22 09:08:36.954  3752  4456 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.vkardin.porih/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-22 09:08:36.993  3752  3786 I ActivityManager: Start proc 9631:io.github.vkardin.porih/u0a192 for next-top-activity {io.github.vkardin.porih/io.github.vkardin.porih.MainActivity}
+12-22 09:08:37.321  3752  4462 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 9631
+12-22 09:08:37.400  3752  3786 I ActivityManager: Start proc 9659:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {io.github.vkardin.porih/org.chromium.content.app.SandboxedProcessService0:0}
+12-22 09:08:37.413  3752  4456 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99001. pid: 9659
+12-22 09:08:37.420  9631  9672 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-22 09:08:37.789  3752  3769 I ActivityTaskManager: Displayed io.github.vkardin.porih/.MainActivity for user 0: +841ms
+12-22 09:08:40.182  9631  9631 I chromium: [INFO:CONSOLE(42)] "Error: AJAXError: Failed to fetch (0): https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:08:40.972  9631  9631 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/7d4d6849-dda7-40b4-b940-7c2a64a57f21 (1)
+12-22 09:08:40.973  9631  9631 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/7d4d6849-dda7-40b4-b940-7c2a64a57f21 (1)
+12-22 09:08:40.973  9631  9631 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/7d4d6849-dda7-40b4-b940-7c2a64a57f21 (1)
+12-22 09:08:41.405  9631  9631 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 39, 9984-10239. Rendering codepoint U+2713 locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:08:41.867  9631  9631 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 2, 512-767. Rendering codepoint U+02BC locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:08:42.846  9631  9631 I chromium: [INFO:CONSOLE(874)] "alerts: Cannot read properties of null (reading 'states')", source: https://appassets.androidplatform.net/web/app.js (874)
+12-22 09:08:56.643  3752  5783 I ActivityManager: Background started FGS: Allowed [callingPackage: io.github.vkardin.porih; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=io.github.vkardin.porih/.TripService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-22 09:08:58.112  9631  9631 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6A7 locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:08:58.112  9631  9631 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6D2 locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:08:58.113  9631  9631 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 502, 128512-128767. Rendering codepoint U+1F6AA locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:08:58.113  9631  9631 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 499, 127744-127999. Rendering codepoint U+1F393 locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:08:58.143  9631  9631 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 39, 9984-10239. Rendering codepoint U+271A locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:08:58.493  9631  9631 I chromium: [INFO:CONSOLE(42)] "Unable to load glyph range 501, 128256-128511. Rendering codepoint U+1F527 locally instead. TypeError: Failed to fetch", source: https://appassets.androidplatform.net/web/vendor/maplibre-gl-5.24.1.js (42)
+12-22 09:09:06.884  3752  3786 I ActivityManager: Start proc 9828:com.google.android.bluetooth/1002 for service {com.google.android.bluetooth/com.android.bluetooth.btservice.AdapterService}
