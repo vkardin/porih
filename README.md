@@ -10,26 +10,31 @@
 <b>English</b> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a></p>
 <!-- header:end -->
 
-**Поріг** (Porih, Ukrainian for *"doorstep"*) puts a courier's route on one screen: the addresses on a map, the shortest order of stops, navigation to the door and the intercom code in large digits once you are at the entrance.
+**Поріг** (Porih, Ukrainian for “doorstep”) leads a courier from a list of addresses right to the door: buildings with numbers and entrances on the map, the order of stops, spoken navigation, and the door code in large digits once you are at the entrance.
 
-It knows the power outage schedules from [Коли Є](https://github.com/vkardin/koly), so every address shows whether the power will be on when you arrive. If it will not, you know in advance that the lift and the intercom may not work.
+It knows the power outage schedules from [Коли Є](https://github.com/vkardin/koly): every building on the map is coloured by its power, and every address shows whether the power will be on when you arrive.
 
 ## Download
 
-[Latest release](https://github.com/vkardin/porih/releases/latest): the `porih-….apk` file, Android 8 and newer. Android may warn about an app from outside the store, allow the installation. After that the app updates itself.
+[Latest release](https://github.com/vkardin/porih/releases/latest): the `porih-….apk` file, Android 8 and newer. Android may warn about an app from outside the store, allow the installation. After that the app updates itself while it is closed. You can also check for an update in the settings.
 
 ## What it does
 
-- **Takes addresses the way you have them.** Search, a list pasted from a chat, or Share from a delivery app. The entrance, floor, flat and code are picked out of the text for you.
-- **Builds the order.** One button finds the shortest round along the streets, and you can change the order by hand.
-- **Leads to the door.** Its own street navigation with turn prompts, on foot, by bike or by car. Once you are there, the screen shows the code, the entrance and the flat.
-- **Remembers entrances.** The code and notes for a building are saved and filled in next time.
-- **Counts the time.** When you will be at every stop and when you will finish, including the minutes for handing over.
-- **Works with one hand and without a connection.** The buttons are at the bottom and any step can be undone. Streets, buildings and schedules you have opened stay on the phone.
+- **Shows the buildings.** Numbers, entrances with flats, shops, pharmacies and traffic lights. The map is light, dark, detailed or 3D. Tap a building for its address, power schedule, entrances and code.
+- **Finds the entrance by the flat.** From OpenStreetMap; where it knows nothing, Поріг works it out and says “about”. A missing entrance or barrier can be put on the map.
+- **Takes addresses as they come.** Search, a list from a chat, a screenshot of an order, voice or a share. Entrance, floor, flat, code, phone, sum and “by 14:30” are picked out of the text.
+- **Arranges the stops sensibly.** Streets, deadlines, urgent orders, pick-ups and the hours without power all count.
+- **Speaks, also in the background.** By bike, on foot or by car. The next turn stays in a notification while another app is open.
+- **Goes on without GPS.** It follows the route by your speed, and you can point at your place. In an air raid it warns you and shows shelters.
+- **Helps at the door.** The code, the flat, the change, ready messages, a photo, “Not delivered” with a reason.
+- **Counts the shift.** Deliveries, tips, cash, kilometres, time and history by day.
+- **Works offline.** A whole town can be saved on the phone.
 
 ## How it works
 
-The interface, address search, routes and navigation are written in JavaScript and live in `web/`. The Android app (`android/`) shows them and adds what a page cannot do: Share, keeping the screen on, vibration and updates. Buildings, streets and schedules come from the open data of Коли Є.
+The interface, address search, routes and navigation are written in JavaScript and live in `web/`. The Android app (`android/`) shows them and adds what a page cannot do: navigation in the background, voice, the widget, photos and updates. Buildings and schedules come from the open data of Коли Є. Streets, entrances and places are gathered from OpenStreetMap once a month (`data/`).
+
+The route, codes, notes, phones and money stay on the phone. Only the entrances you add can become shared: place, number and flats (`tools/base/`). You can turn that off in the settings.
 
 ```
 npm test                          # checks of the core
