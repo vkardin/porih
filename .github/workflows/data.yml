@@ -1,0 +1,41 @@
+name: data
+
+# Streets, yards, entrances and landmarks from OpenStreetMap, once a month, to the branch "data".
+on:
+  schedule:
+    - cron: "23 3 5 * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["data/**", ".github/workflows/data.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build
+        run: |
+          pip install -q osmium numpy
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 30 -o "$RUNNER_TEMP/ua.osm.pbf" https://download.geofabrik.de/europe/ukraine-latest.osm.pbf
+          curl -fsSL --retry 5 -o "$RUNNER_TEMP/houses.json" https://vkardin.github.io/koly/v1/houses/index.json
+          python data/build.py "$RUNNER_TEMP/ua.osm.pbf" "$RUNNER_TEMP/houses.json" "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish
+        run: |
+          cd "$RUNNER_TEMP/out"
+          git init -q -b data
+          git config user.name vKardin
+          git config user.email 63503018+vkardin@users.noreply.github.com
+          git add -A && git commit -qm "Street data $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
