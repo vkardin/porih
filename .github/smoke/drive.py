@@ -1,5 +1,5 @@
 """Installs the debug build on the emulator, adds addresses the way a courier would and takes screenshots."""
-import glob, os, re, shlex, subprocess, sys, time
+import base64, glob, os, re, shlex, subprocess, sys, time
 
 apk_dir, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
@@ -128,15 +128,12 @@ shot('14-update')
 tap_text('Назад'); time.sleep(2)
 
 # A screenshot of an order, shared into the app.
-adb('push', '.github/smoke/order.png', '/sdcard/Pictures/order.png')
-adb('shell', 'content', 'call', '--uri', 'content://media/', '--method', 'scan_volume', '--arg', 'external_primary'); time.sleep(4)
-row = re.search(r'_id=(\d+)', adb('shell', 'content', 'query', '--uri', 'content://media/external/images/media', '--projection', '_id:_display_name'))
-if row:
-    print(adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity', '-a', 'android.intent.action.SEND', '-t', 'image/png', '--grant-read-uri-permission',
-        '-d', f'content://media/external/images/media/{row.group(1)}', # the grant of `am` covers only the data
-        '--eu', 'android.intent.extra.STREAM', f'content://media/external/images/media/{row.group(1)}'), flush=True)
-    time.sleep(6); shot('15-reading'); time.sleep(45)
-shot('16-from-screenshot'); page(STATE)
+# (`am` cannot lend a picture the way a gallery does, so the page gets it directly.)
+picture = 'data:image/jpeg;base64,' + base64.b64encode(open('.github/smoke/order.jpg', 'rb').read()).decode()
+page(f'window.porih.image({picture!r})')
+time.sleep(25)
+shot('16-from-screenshot'); page("document.querySelector('.panel textarea') && document.querySelector('.panel textarea').value")
+tap_text('Назад'); time.sleep(2)
 
 # The town on the phone, then no connection at all.
 adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(3)
