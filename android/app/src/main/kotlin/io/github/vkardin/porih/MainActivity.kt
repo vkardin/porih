@@ -96,13 +96,6 @@ class MainActivity : Activity() {
         }
     }
 
-    /** The theme can change in the middle of a trip (a schedule, battery saver): the page follows by itself. */
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        web.setBackgroundColor(Color.parseColor(if (isDark()) "#0f141f" else "#eef1f6"))
-        window.setDecorFitsSystemWindowsCompat()
-    }
-
     /** The page draws under the system bars; it gets their size as CSS pixels. */
     private var lastInsets = "0,0"
     @Suppress("DEPRECATION")

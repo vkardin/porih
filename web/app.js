@@ -5,6 +5,7 @@ import { TEXTS, pickLang } from './i18n.js';
 const native = typeof window !== 'undefined' ? window.PorihApp : undefined; // the Android shell, when there is one
 const STORE = 'porih-state-v1';
 const DOORS = 'porih-doors-v1';
+const TRIP = 'porih-trip-v1'; // when the navigation was last on: a restarted app goes on with it
 
 // ---------------------------------------------------------------- state
 
@@ -135,6 +136,12 @@ function setupMap() {
       if (l.type === 'symbol' && ['transportation_name', 'place', 'poi'].includes(l['source-layer'])) {
         try { map.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:uk'], ['get', 'name']]); } catch { /* keep */ }
       }
+    }
+    // The dark basemap is made for looking at, not for finding a street from the saddle: lift the streets.
+    if (scheme.matches) for (const l of map.getStyle().layers || []) {
+      if (l.type === 'line' && l['source-layer'] === 'transportation') try { map.setPaintProperty(l.id, 'line-color', /casing/.test(l.id) ? '#10151f' : '#3b465e'); } catch { /* keep */ }
+      if (l.type === 'background') map.setPaintProperty(l.id, 'background-color', '#141a26');
+      if (l.type === 'symbol') try { map.setPaintProperty(l.id, 'text-color', '#aab4c8'); } catch { /* an icon */ }
     }
     const firstLabel = (map.getStyle().layers || []).find((l) => l.type === 'symbol');
     const before = firstLabel && firstLabel.id;
@@ -690,6 +697,7 @@ function startNav() {
 function stopNav() {
   const was = nav.on;
   nav.on = false;
+  try { localStorage.removeItem(TRIP); } catch { /* full */ }
   resetLeg();
   banner.hidden = true;
   setFollowing(true);
@@ -730,6 +738,7 @@ async function onPosition(pos) {
 async function steer() {
   const s = nextStop();
   if (!s || !me || !nav.on) return;
+  try { localStorage.setItem(TRIP, String(Date.now())); } catch { /* full */ }
   if (nav.legFor !== s.id) { resetLeg(); nav.legFor = s.id; }
   const d = meters(me, s);
   // A new way when there is none, or the courier left it: further than 40 m, or than the GPS is sure of.
@@ -810,5 +819,6 @@ else if (navigator.geolocation && navigator.permissions) {
   // Show where the courier is when location is already allowed; ask only on "Start".
   navigator.permissions.query({ name: 'geolocation' }).then((r) => { if (r.state === 'granted') watch(); }).catch(() => {});
 }
+if (nextStop() && Date.now() - Number(localStorage.getItem(TRIP) || 0) < 20 * 60000) startNav();
 const pending = native && native.takeShared ? native.takeShared() : null;
 if (pending) receiveShare(pending);
