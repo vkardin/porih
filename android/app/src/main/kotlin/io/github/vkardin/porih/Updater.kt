@@ -94,8 +94,7 @@ class Updater(private val activity: MainActivity) {
     }
 
     private fun install(feed: JSONObject) {
-        // Without a question Android needs no permission either; with one, it has to be on first.
-        if (!silent(activity) && !activity.packageManager.canRequestPackageInstalls()) {
+        if (!activity.packageManager.canRequestPackageInstalls()) {
             waitingForPermission = true
             Toast.makeText(activity, R.string.update_permission, Toast.LENGTH_LONG).show()
             activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")))
@@ -141,8 +140,9 @@ class Updater(private val activity: MainActivity) {
         private fun postponed(c: Context, feed: JSONObject) = prefs(c).getInt("postponed", 0) == feed.getInt("versionCode") &&
             System.currentTimeMillis() - prefs(c).getLong("postponed_at", 0) < 3 * DAY
 
-        /** An app may update itself without a question wherever it came from; a refusal is remembered for the version. */
-        private fun canInstallItself(c: Context, feed: JSONObject) = silent(c) && auto(c) && prefs(c).getInt("auto_failed", 0) != feed.getInt("versionCode")
+        /** An app may update itself without a question wherever it came from, once it is allowed to install apps. A refusal is remembered for the version. */
+        private fun canInstallItself(c: Context, feed: JSONObject) = silent(c) && auto(c) &&
+            c.packageManager.canRequestPackageInstalls() && prefs(c).getInt("auto_failed", 0) != feed.getInt("versionCode")
 
         /** For two days a new version is trusted to install itself; after that it is offered when the app is opened. */
         private fun installsItself(c: Context, feed: JSONObject) =
