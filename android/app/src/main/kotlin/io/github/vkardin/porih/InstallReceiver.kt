@@ -15,7 +15,9 @@ class InstallReceiver : BroadcastReceiver() {
             val p = Updater.prefs(context)
             val byHand = System.currentTimeMillis() - p.getLong("by_hand_at", 0) < 10 * 60_000L
             p.edit().remove("by_hand_at").remove("auto_session").remove("auto_failed").apply()
+            TripService.clearVersion(context)
             if (byHand) TripService.updated(context)
+            try { Updater.schedule(context) } catch (_: Exception) { /* scheduled when the app is opened */ }
             return
         }
         val session = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -2)
@@ -32,8 +34,12 @@ class InstallReceiver : BroadcastReceiver() {
             }
             PackageInstaller.STATUS_SUCCESS -> Unit
             else -> {
-                if (Updater.autoFailed(context, session)) return
                 val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "install failed"
+                val refused = Updater.refused(context, msg)
+                if (Updater.autoFailed(context, session)) return
+                if (refused) {
+                    try { return Updater.askInWindow(context) } catch (_: Exception) { /* told below */ }
+                }
                 Toast.makeText(context, context.getString(R.string.update_failed, msg), Toast.LENGTH_LONG).show()
             }
         }

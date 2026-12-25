@@ -20,4 +20,6 @@
     <string name="update_offline">GitHub cannot be reached. Try later.</string>
     <string name="updated_title">Porih updated to %1$s</string>
     <string name="updated_text">Tap to go back</string>
+    <string name="channel_updates">Updates</string>
+    <string name="update_notice">Tap to update</string>
 </resources>

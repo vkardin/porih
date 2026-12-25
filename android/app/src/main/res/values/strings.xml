@@ -20,4 +20,6 @@
     <string name="update_offline">Немає зв\'язку з GitHub. Спробуйте пізніше.</string>
     <string name="updated_title">Поріг оновлено до %1$s</string>
     <string name="updated_text">Торкніться, щоб повернутися</string>
+    <string name="channel_updates">Оновлення</string>
+    <string name="update_notice">Натисніть, щоб оновити</string>
 </resources>

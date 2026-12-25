@@ -80,9 +80,9 @@ class Bridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun checkUpdate() = activity.runOnUiThread { activity.updater.check(byHand = true) }
 
-    /** Whether new versions install themselves; empty where Android cannot do that. */
+    /** Whether new versions install themselves or, where the phone wants a confirmation, a notification tells about them. */
     @JavascriptInterface
-    fun autoUpdate(): String = if (Build.VERSION.SDK_INT < 31) "" else Updater.auto(activity).toString()
+    fun autoUpdate(): String = Updater.auto(activity).toString()
 
     @JavascriptInterface
     fun setAutoUpdate(on: Boolean) {
