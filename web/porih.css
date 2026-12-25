@@ -78,7 +78,8 @@ button { font: inherit; color: inherit; }
 .dock-btn:active, .btn:active, .fab:active { transform: scale(.97); }
 
 .summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
-.summary div { display: grid; }
+.summary div { display: flex; flex-wrap: wrap; gap: 0 14px; align-items: baseline; }
+.summary div span { flex-basis: 100%; }
 .summary b { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .summary span { font-size: 14px; color: var(--muted); }
 .pill { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 48px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--surface-2);
@@ -257,7 +258,7 @@ textarea.field-input { resize: vertical; line-height: 1.45; }
 .flip[aria-checked="true"] i { background: var(--done); } .flip[aria-checked="true"] i::after { transform: translateX(20px); }
 
 /* ---------- the shift ---------- */
-.big { display: grid; } .big span { font-size: 15px; color: var(--muted); } .big b { font: 800 64px/1 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .big small { font-size: 15px; color: var(--warn); }
+.big { display: grid; } .big span { font-size: 15px; color: var(--muted); } .big b { font: 800 64px/1 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .big small { margin-top: 10px; font-size: 15px; color: var(--warn); }
 .cells { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .cells div { display: grid; } .cells span { font-size: 14px; color: var(--muted); } .cells b { font: 700 26px/1.15 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 
 /* Wide screens (the web version): the sheet becomes a side panel. */
@@ -274,3 +275,6 @@ textarea.field-input { resize: vertical; line-height: 1.45; }
 
 .chip-guess { grid-template-columns: auto auto; column-gap: 8px; align-items: center; border: 0; border-bottom: 2px dashed var(--muted); font: inherit; color: inherit; cursor: pointer; min-height: 48px; } .chip-guess small { grid-column: 1 / -1; } .chip-guess .ic { display: flex; color: var(--muted); }
 .numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } .numbers button { min-height: 64px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: 750 28px/1 var(--display); cursor: pointer; } .numbers button[aria-pressed="true"] { border-color: var(--route); }
+
+/* The distance and the time left never give way to a long street name */
+.turn-text .turn-left { font-weight: 650; font-variant-numeric: tabular-nums; }

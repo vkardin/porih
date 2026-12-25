@@ -353,9 +353,9 @@ function render() {
     const nc = nextCard();
     if (nc) out.push(nc); else out.push(h('div', { class: 'empty' }, h('h2', null, T.allDone), h('p', null, T.doneCount(done, all.length)), todayLine()));
     if (nc) {
-      const sum = [T.stops(active.length), plan.m ? T.km(plan.m) : null, plan.end ? T.finish(clock(plan.end)) : null].filter(Boolean).join(' · ');
+      const sum = [T.stops(active.length), plan.m ? T.km(plan.m) : null, plan.end ? T.finish(clock(plan.end)) : null].filter(Boolean);
       out.push(h('div', { class: 'summary' },
-        h('div', null, h('b', null, sum), done ? h('span', null, T.doneCount(done, all.length)) : null),
+        h('div', null, ...sum.map((x) => h('b', null, x)), done ? h('span', null, T.doneCount(done, all.length)) : null),
         nav.on ? h('button', { class: 'pill', type: 'button', onclick: stopNav }, icon('stopNav', 20), T.stop)
           : !state.sorted && active.length > 2 ? h('button', { class: 'pill', type: 'button', onclick: optimize }, icon('sort', 20), T.optimizeShort) : null));
     }
@@ -1321,8 +1321,8 @@ async function steer() {
   }
   const left = T.remaining(T.km(nav.left), T.min(nav.left / 1000 / speedOf() * 60));
   const head = arrived ? T.arrived : t.turn === 'arrive' ? `${T.km(t.m)} ${T.turn.arrive}` : `${T.km(t.m)} ${T.turn[t.turn]}`;
-  const sub = arrived ? addrOf(s) : nav.lost ? T.lostShort : nav.leg && !nav.leg.street ? T.noStreets : [t.name, left].filter(Boolean).join(' · ');
-  banner.replaceChildren(h('span', { class: 'turn' }, icon(t.turn, 48)), h('div', { class: 'turn-text' }, h('b', null, head), h('span', null, sub)));
+  const sub = arrived ? addrOf(s) : nav.lost ? T.lostShort : nav.leg && !nav.leg.street ? T.noStreets : t.name;
+  banner.replaceChildren(h('span', { class: 'turn' }, icon(t.turn, 48)), h('div', { class: 'turn-text' }, h('b', null, head), sub ? h('span', null, sub) : null, !arrived && !nav.lost && nav.leg && nav.leg.street ? h('span', { class: 'turn-left' }, left) : null));
   banner.classList.toggle('is-here', arrived);
   banner.classList.toggle('is-lost', nav.lost && !arrived);
   banner.hidden = false;
