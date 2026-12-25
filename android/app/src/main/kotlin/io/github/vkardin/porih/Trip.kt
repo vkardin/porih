@@ -149,6 +149,7 @@ class TripService : Service() {
         private const val ID = 1
         private const val TRIP = "trip"
         private const val RAID = "raid"
+        private const val UPDATES = "updates"
         internal var running = false
             private set
 
@@ -202,6 +203,18 @@ class TripService : Service() {
             (c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(3, Notification.Builder(c, TRIP).setSmallIcon(R.drawable.ic_trip)
                 .setContentTitle(c.getString(R.string.updated_title, BuildConfig.VERSION_NAME)).setContentText(c.getString(R.string.updated_text)).setAutoCancel(true).setContentIntent(open(c)).build())
         }
+
+        /** A version waits for a confirmation. False when notifications are off: then the app offers it when opened. */
+        fun newVersion(c: Context, version: String): Boolean {
+            val m = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (!m.areNotificationsEnabled()) return false
+            m.createNotificationChannel(NotificationChannel(UPDATES, c.getString(R.string.channel_updates), NotificationManager.IMPORTANCE_LOW))
+            m.notify(4, Notification.Builder(c, UPDATES).setSmallIcon(R.drawable.ic_trip).setContentTitle(c.getString(R.string.update_title, version))
+                .setContentText(c.getString(R.string.update_notice)).setAutoCancel(true).setContentIntent(open(c)).build())
+            return true
+        }
+
+        fun clearVersion(c: Context) = (c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(4)
 
         fun alert(c: Context, title: String, text: String) {
             channels(c)

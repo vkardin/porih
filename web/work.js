@@ -4,7 +4,7 @@ const LOG = 'porih-log-v1', DAYS = 'porih-days-v1', BASE = 'porih-base-v1', ME =
 export const SHARED = 'https://porih-base.skirchak-vlad.workers.dev';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
-export const dayOf = (t = Date.now()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+export const dayOf = (t = Date.now()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kiev', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
 
 export function createWork() {
   let log = read(LOG, []), days = read(DAYS, {}), base = read(BASE, []);

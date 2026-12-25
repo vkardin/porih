@@ -1,35 +1,85 @@
 name: update-check
-# After a release: an older version on an emulator updates itself from GitHub.
+
+# The code of this commit, built as an old version with the release key, updates itself to the newest release
+# on several Androids. Run it after a release. Nothing is published but the pictures (branch smoke).
 on:
   workflow_dispatch:
-    inputs:
-      from: { description: 'Older version', required: true }
-      to: { description: 'Released version', required: true }
+
 permissions:
   contents: write
+
 jobs:
-  update:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - run: curl -fsSL -o old.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/android-v$FROM/porih-$FROM.apk"
-        env: { FROM: "${{ inputs.from }}" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PORIH_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          PORIH_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'porih' }}
+          PORIH_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/k.jks"
+          export PORIH_KEYSTORE_FILE="$RUNNER_TEMP/k.jks"
+          cd android
+          sed -i 's/versionCode = [0-9]*/versionCode = 1/; s/versionName = "[^"]*"/versionName = "0.0.1"/' app/build.gradle.kts
+          chmod +x gradlew
+          ./gradlew --no-daemon  :app:assembleRelease
+          cp app/build/outputs/apk/release/*-release.apk "$GITHUB_WORKSPACE/old.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: old, path: old.apk, retention-days: 1 }
+
+  update:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        api: [30, 34, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: old }
       - run: |
+          echo "WANT=$(curl -fsSL https://github.com/vkardin/porih/releases/download/android-latest/latest.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')" >> "$GITHUB_ENV"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        env: { TO: "${{ inputs.to }}" }
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: python3 .github/smoke/update.py old.apk "$TO" smoke
+          script: python3 .github/smoke/auto_update.py old.apk io.github.vkardin.porih io.github.vkardin.porih/.MainActivity "$WANT" update
       - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "update-${{ matrix.api }}", path: update, retention-days: 7 }
+
+  pictures:
+    needs: update
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "update-*", path: update, merge-multiple: true }
+      - name: Keep the pictures on their own branch
         run: |
-          url="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git"
-          git clone -q --depth 1 -b smoke "$url" pub && mkdir -p pub/update && cp smoke/* pub/update/ && cd pub
-          git config user.name "vKardin" && git config user.email "63503018+vkardin@users.noreply.github.com"
-          git add -A && git commit -qm "Update check" && git push -q origin smoke
+          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          if git ls-remote --exit-code --heads "$url" smoke >/dev/null; then
+            git clone -q --depth 1 -b smoke "$url" pub
+          else
+            mkdir pub && git -C pub init -q -b smoke && git -C pub remote add origin "$url"
+          fi
+          rm -rf pub/update && cp -r update pub/update
+          cd pub
+          git config user.name "vKardin"
+          git config user.email "63503018+vkardin@users.noreply.github.com"
+          git add -A && { git diff --cached --quiet || { git commit -qm "Update check ${GITHUB_SHA::7}" && git push -q origin smoke; }; }
